@@ -13,6 +13,7 @@
 /* Layout: cabeçalho com a proposta ativa, faixa de indicadores, abas; a aba Grade é um quadro de períodos com rolagem própria e painel de edição ao lado. */
 :root{
   /* tema claro e sóbrio (padrão): fundos quase brancos, tons dessaturados */
+  color-scheme:light;
   --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f4f4f1; --ink:#2a2f35; --muted:#6c727a; --line:#e2e3df;
   --accent:#4a6283; --accent-ink:#ffffff; --accent-soft:#eaeef4;
   --teo:#8197b5; --prat:#c9aa6e; --ext:#7fa891;
@@ -26,13 +27,6 @@
   --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --r:6px;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#11161c; --surface:#18202a; --surface-2:#1e2733; --ink:#e6ecf2; --muted:#9aa8b6; --line:#2e3a47;
-  --accent:#86aee8; --accent-ink:#0d1520; --accent-soft:#1c2c43;
-  --teo:#8ea9e2; --prat:#e2b254; --ext:#5fc4a3;
-  --anc:#ff9a4d; --anc-soft:#3d2614; --desc:#c88ce8; --desc-soft:#2b1f3b;
-  --ok:#6cc38e; --ok-soft:#163023; --warn:#e3b24f; --warn-soft:#33280f; --bad:#f0857a; --bad-soft:#3a1d1a;
-  --link:#5c6a78; --board:#0b0f14; --card:#2a3748; --card-line:#46566b; --card-shadow:0 1px 2px rgba(0,0,0,.5); --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#9085e9; --s5:#7d8792; color-scheme:dark; } }
 :root[data-theme="dark"]{
   --bg:#11161c; --surface:#18202a; --surface-2:#1e2733; --ink:#e6ecf2; --muted:#9aa8b6; --line:#2e3a47;
   --accent:#86aee8; --accent-ink:#0d1520; --accent-soft:#1c2c43;
@@ -43,7 +37,7 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:14px; line-height:1.45}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:14px; line-height:1.45}
 .app{max-width:1500px; margin:0 auto; padding-inline:16px; padding-block:18px 48px; display:flex; flex-direction:column; gap:14px}
 h1,h2,h3{margin:0; text-wrap:balance}
 h1{font-family:var(--f-cond); font-weight:600; font-size:1.55rem; letter-spacing:.005em}
@@ -162,14 +156,12 @@ path.lk.bad{stroke:var(--bad); stroke-dasharray:4 3; stroke-width:1.8; opacity:1
 /* painel */
 .painel{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px; display:flex; flex-direction:column; gap:12px; min-width:0}
 .form{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 10px}
-.form label.f{min-width:0}
 .form input[type=text],.form input[type=number],.form select,.form textarea{width:100%}
 .form .full{grid-column:1/-1}
-.form label.f{display:flex; flex-direction:column; gap:3px; font-size:.76rem; color:var(--muted)}
+.form label.f{display:flex; flex-direction:column; gap:3px; font-size:.76rem; color:var(--muted); min-width:0}
 .form label.f > *{color:var(--ink)}
 .chk{display:flex; align-items:flex-start; gap:6px; font-size:.84rem; min-width:0}
-.chk input{margin-top:.2em; flex:none}
-.chk input{accent-color:var(--accent)}
+.chk input{margin-top:.2em; flex:none; accent-color:var(--accent)}
 .ch3{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px}
 .ch3 label.f input{width:100%}
 .chips{display:flex; flex-direction:column; gap:5px}
@@ -267,7 +259,6 @@ ol.regras{margin:0; padding-left:1.1rem; font-size:.84rem; display:flex; flex-di
 .toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom, 0px)); background:var(--ink); color:var(--bg); padding:.55rem .9rem; border-radius:var(--r); font-size:.86rem; z-index:60; max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
-<style>:root{color-scheme:light} body{margin:0} img{max-width:100%}</style>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('simulador-ppc-dcj-sr-v1-tema') === 'escuro' ? 'dark' : 'light'; } catch(e){ document.documentElement.dataset.theme = 'light'; }</script>
 </head>
 <body>
@@ -623,13 +614,12 @@ function verificacoes(P, R){
       'nenhum estudante conclui antes de ' + R.durMin + ' períodos', 'Diretriz do NDE',
       R.sensiveis.length ? ['Pré-requisitos sem redundância (retirar qualquer um deles encurta o curso):'].concat(lista(R.sensiveis)) : [], 'I2 e I3');
 
-  const cr = v => (v / 15).toLocaleString('pt-BR', {maximumFractionDigits:1});
   add('nde', 'Limites de matrícula por semestre', 'disc',
-      'máximo ' + h(R.matMax) + ' (' + cr(R.matMax) + ' créditos); mínimo ' + h(R.matMin) + ' (' + cr(R.matMin) + ' créditos)',
+      'máximo ' + h(R.matMax) + ' (' + fmtCr(R.matMax) + ' créditos); mínimo ' + h(R.matMin) + ' (' + fmtCr(R.matMin) + ' créditos)',
       (cfg.matMax || cfg.matMin ? 'valores arredondados, não definitivos' : 'leitura em discussão') + '; o cálculo pode ser refeito pela PRG', 'Diretriz do NDE',
       ['Base: ' + h(R.matBase) + ' de obrigatórios e optativos, em que o estudante se matricula (flexíveis ficam fora)',
-       'Pela regra, máximo = base ÷ ' + R.durMin + ' períodos = ' + h(R.matMaxRegra) + ' (' + cr(R.matMaxRegra) + ' créditos)' + (cfg.matMax ? '; adotado ' + h(R.matMax) + ', não definitivo' : ''),
-       'Pela regra, mínimo = base ÷ ' + R.perMax + ' períodos = ' + h(R.matMinRegra) + ' (' + cr(R.matMinRegra) + ' créditos)' + (cfg.matMin ? '; adotado ' + h(R.matMin) + ' (múltiplo de 60 h mais próximo), não definitivo' : '')], 'I4 e I5');
+       'Pela regra, máximo = base ÷ ' + R.durMin + ' períodos = ' + h(R.matMaxRegra) + ' (' + fmtCr(R.matMaxRegra) + ' créditos)' + (cfg.matMax ? '; adotado ' + h(R.matMax) + ', não definitivo' : ''),
+       'Pela regra, mínimo = base ÷ ' + R.perMax + ' períodos = ' + h(R.matMinRegra) + ' (' + fmtCr(R.matMinRegra) + ' créditos)' + (cfg.matMin ? '; adotado ' + h(R.matMin) + ' (múltiplo de 60 h mais próximo), não definitivo' : '')], 'I4 e I5');
 
   const so = R.nao60.length && R.nao60.every(c => c.status === 'possibilidade');
   add('nde', 'Obrigatórios com 60 h', R.nao60.length ? (so ? 'disc' : 'warn') : 'ok',
@@ -659,8 +649,13 @@ const clone = o => JSON.parse(JSON.stringify(o));
 /* Ao abrir pela primeira vez, a área de trabalho começa vazia, para que ninguém tome a grade exibida pela situação atual
    da discussão. A grade de trabalho de 16/10 (com a memória de 18/09) fica como checkpoint fixo, que não pode ser excluído. */
 const BRANCO = {id:'branco', nome:'Grade em branco', sub:'Área de trabalho vazia. Monte a grade com Adicionar componente ou abra, em Checkpoints, a grade de trabalho de 16/10, que já passou por ajustes mas está desatualizada. Nenhuma proposta deste simulador é a versão final: a estrutura curricular segue em deliberação no NDE e no Colegiado, que já decidiram vários pontos.', cfg:clone(SEED[0].cfg), comps:[]};
-const estadoBranco = () => ({props:[clone(BRANCO)], ativo:BRANCO.id, modelos:SEED.map(p => p.id).concat(['retirados-2', 'ajuste-2'])});
-const PONTOS_FIXOS = [{id:'pt-1610', fixo:true, nome:'Grade de trabalho de 16/10 (desatualizada)', data:'2026-10-16T22:00:00-03:00', resumo:'3.750 h · 10 períodos · inclui a memória de 18/09 · não reflete as decisões posteriores', S:{props:clone(SEED), ativo:SEED[0].id, modelos:SEED.map(p => p.id).concat(['retirados-2', 'ajuste-2'])}}];
+const estadoBranco = () => ({props:[clone(BRANCO)], ativo:BRANCO.id});
+const PONTOS_FIXOS = [{
+  id:'pt-1610', fixo:true, nome:'Grade de trabalho de 16/10 (desatualizada)',
+  data:'2026-10-16T22:00:00-03:00',
+  resumo:'3.750 h · 10 períodos · inclui a memória de 18/09 · não reflete as decisões posteriores',
+  S:{props:clone(SEED), ativo:SEED[0].id}
+}];
 let S = carregar();
 const TABS = ['grade', 'tabela', 'conf', 'totais', 'graf', 'equiv'];
 const UI = {tab:'grade', sel:null, links:false, crit:false, ligar:false, de:null, alertas:[], fimArrasto:0, sujo:false};
@@ -669,33 +664,15 @@ try { const t = localStorage.getItem(KEY + '-tab'); if (TABS.includes(t)) UI.tab
 function carregar(){
   try {
     const r = localStorage.getItem(KEY);
-    if (r){ const o = JSON.parse(r); if (o && Array.isArray(o.props) && o.props.length) return incluirModelos(o); }
+    if (r){
+      const o = JSON.parse(r);
+      if (o && Array.isArray(o.props) && o.props.length){
+        normalizarProps(o.props);
+        return o;
+      }
+    }
   } catch(e){}
   return estadoBranco();
-}
-/* Propostas de partida acrescentadas ao arquivo depois que a pessoa já usava o simulador entram uma vez;
-   S.modelos registra quais já entraram, para que uma proposta excluída e salva não volte. */
-/* Prepara um estado salvo: converte tipos antigos, tira propostas de partida superadas (variantes intermediárias e a grade de
-   16/10 anterior aos ajustes) uma única vez e acrescenta as propostas de partida novas, abrindo a atual. */
-function incluirModelos(o){
-  normalizarProps(o.props);
-  o.modelos = o.modelos || [];
-  if (!o.modelos.includes('retirados-2')){ o.props = o.props.filter(p => !['v1610-2uce', 'base', 'v1610'].includes(p.id)); o.modelos.push('retirados-2'); }
-  if (!o.modelos.includes('ajuste-2')){
-    /* decisão de 16/10, 22h: Direito Empresarial I no 8º, em discussão */
-    const e = (o.props.find(p => p.id === 'atual') || {comps:[]}).comps.find(c => c.id === 'direito-empresarial-i');
-    if (e){ const m = SEED[0].comps.find(c => c.id === 'direito-empresarial-i'); e.p = m.p; e.status = m.status; e.disc = m.disc; }
-    o.modelos.push('ajuste-2');
-  }
-  o.props.forEach(p => { if (p.sub) p.sub = p.sub.replace('Pontos de controle', 'Checkpoints'); if (p.id === 'atual' && /não deliberada/.test(p.sub || '')) p.sub = SEED[0].sub; if (p.id === 'branco' && /Nada aqui foi deliberado/.test(p.sub || '')) p.sub = BRANCO.sub; });
-  const novos = SEED.filter(m => !o.modelos.includes(m.id));
-  novos.forEach(m => { if (!o.props.some(p => p.id === m.id)) o.props.push(clone(m)); o.modelos.push(m.id); });
-  o.props.forEach(p => { if (p.id === 'anterior' && /^Versão (anterior|de 18\/09 \(estudo preliminar\))$/.test(p.nome)) p.nome = 'Versão de 18/09 (memória)'; });
-  if (!o.props.length) o.props.push(clone(BRANCO));
-  if (novos.some(m => m.id === SEED[0].id) || !o.props.some(p => p.id === o.ativo)) o.ativo = (o.props.find(p => p.id === SEED[0].id) || o.props[0]).id;
-  const ordem = id => { const i = SEED.findIndex(m => m.id === id); return i < 0 ? SEED.length : i; };
-  o.props.sort((a, b) => ordem(a.id) - ordem(b.id));
-  return o;
 }
 /* Sem salvamento automático. A área de trabalho (S) só vai para o navegador quando o usuário salva um checkpoint.
    KEY guarda a situação aberta na próxima visita; KEY-pontos guarda a lista de checkpoints. */
@@ -719,12 +696,18 @@ function renderEstado(){
 }
 function salvarPonto(){
   const agora = new Date();
-  const sug = 'Checkpoint de ' + agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
-  modal('Salvar checkpoint', '<p class="muted">Guarda neste navegador a situação atual de todas as propostas. Você poderá voltar a ela em Checkpoints.</p><label class="f" for="ptN" style="display:flex;flex-direction:column;gap:4px">Nome do checkpoint<input type="text" id="ptN"></label><div class="acts"><button type="button" id="ptC">Cancelar</button><button type="button" class="primary" id="ptOk">Salvar</button></div>', fechar => {
+  const sug = `Checkpoint de ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
+  modal('Salvar checkpoint', `
+    <p class="muted">Guarda neste navegador a situação atual de todas as propostas. Você poderá voltar a ela em Checkpoints.</p>
+    <label class="f" for="ptN" style="display:flex;flex-direction:column;gap:4px">Nome do checkpoint<input type="text" id="ptN"></label>
+    <div class="acts"><button type="button" id="ptC">Cancelar</button><button type="button" class="primary" id="ptOk">Salvar</button></div>`, fechar => {
     $('ptN').value = sug; $('ptN').select();
     $('ptC').onclick = fechar;
     const ok = () => {
-      PONTOS.push({id: novoId('pt'), nome: $('ptN').value.trim() || sug, data: agora.toISOString(), resumo: fmt(R.total) + ' h · ' + (R.A.ciclo ? 'ciclo' : R.A.max + ' períodos') + ' · ' + P().nome, S: clone(S)});
+      PONTOS.push({
+        id: novoId('pt'), nome: $('ptN').value.trim() || sug, data: agora.toISOString(),
+        resumo: `${fmt(R.total)} h · ${R.A.ciclo ? 'ciclo' : R.A.max + ' períodos'} · ${P().nome}`, S: clone(S)
+      });
       if (gravar()){ UI.sujo = false; renderEstado(); toast('Checkpoint salvo'); } else PONTOS.pop();
       fechar();
     };
@@ -738,11 +721,28 @@ function abrirPontos(){
     const pend = {};
     const montar = () => {
       const lista = PONTOS.slice().reverse().concat(PONTOS_FIXOS);
-      $('ptLista').innerHTML = lista.map(p => '<div class="ponto"><div><div class="nm">' + esc(p.nome) + (p.fixo ? ' <span class="muted">(checkpoint de partida, não pode ser excluído)</span>' : '') + '</div><div class="foot">' + (p.fixo ? '16/10/2026' : dataHora(p.data)) + (p.resumo ? ' · ' + esc(p.resumo) : '') + '</div></div><div class="acts">' +
-        (pend[p.id] === 'abrir' ? '<button type="button" class="danger" data-ok-abrir="' + esc(p.id) + '">Confirmar: descartar alterações não salvas</button>' : '<button type="button" data-abrir="' + esc(p.id) + '">Voltar a este checkpoint</button>') +
-        (p.fixo ? '' : pend[p.id] === 'del' ? '<button type="button" class="danger" data-ok-del="' + esc(p.id) + '">Confirmar exclusão</button>' : '<button type="button" data-del="' + esc(p.id) + '">Excluir</button>') + '</div></div>').join('') +
-        (PONTOS.length ? '' : '<p class="muted">Você ainda não salvou checkpoints neste navegador.</p>');
-      const abrir = id => { const p = lista.find(x => x.id === id); if (!p || !p.S || !Array.isArray(p.S.props) || !p.S.props.length) return; S = clone(p.S); normalizarProps(S.props); UI.sel = null; UI.de = null; mudou(false); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} UI.sujo = false; renderEstado(); fechar(); toast('Situação de "' + p.nome + '" aberta'); };
+      $('ptLista').innerHTML = lista.map(p => `
+        <div class="ponto">
+          <div>
+            <div class="nm">${esc(p.nome)}${p.fixo ? ' <span class="muted">(checkpoint de partida, não pode ser excluído)</span>' : ''}</div>
+            <div class="foot">${p.fixo ? '16/10/2026' : dataHora(p.data)}${p.resumo ? ' · ' + esc(p.resumo) : ''}</div>
+          </div>
+          <div class="acts">
+            ${pend[p.id] === 'abrir'
+              ? `<button type="button" class="danger" data-ok-abrir="${esc(p.id)}">Confirmar: descartar alterações não salvas</button>`
+              : `<button type="button" data-abrir="${esc(p.id)}">Voltar a este checkpoint</button>`}
+            ${p.fixo ? '' : pend[p.id] === 'del'
+              ? `<button type="button" class="danger" data-ok-del="${esc(p.id)}">Confirmar exclusão</button>`
+              : `<button type="button" data-del="${esc(p.id)}">Excluir</button>`}
+          </div>
+        </div>`).join('') + (PONTOS.length ? '' : '<p class="muted">Você ainda não salvou checkpoints neste navegador.</p>');
+      const abrir = id => {
+        const p = lista.find(x => x.id === id);
+        if (!p || !p.S || !Array.isArray(p.S.props) || !p.S.props.length) return;
+        S = clone(p.S); normalizarProps(S.props); UI.sel = null; UI.de = null; mudou(false);
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+        UI.sujo = false; renderEstado(); fechar(); toast('Situação de "' + p.nome + '" aberta');
+      };
       $('ptLista').querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { if (UI.sujo){ pend[b.dataset.abrir] = 'abrir'; montar(); } else abrir(b.dataset.abrir); });
       $('ptLista').querySelectorAll('[data-ok-abrir]').forEach(b => b.onclick = () => abrir(b.dataset.okAbrir));
       $('ptLista').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { pend[b.dataset.del] = 'del'; montar(); });
@@ -809,9 +809,10 @@ function renderAlertas(){
   box.hidden = !L.length && !D.length; if (box.hidden){ box.innerHTML = ''; return; }
   box.classList.toggle('so-warn', !!L.length && L.every(a => a.grau === 'warn'));
   box.classList.toggle('so-info', !L.length);
-  box.innerHTML = '<div class="cab"><b>' + (L.length ? (L.length > 1 ? 'Atenção a estes pontos' : 'Atenção') : 'O que mudou') + '</b><button type="button" class="ghost" id="alFechar">Fechar aviso</button></div>' +
-    (L.length ? '<ul>' + L.map(a => '<li class="' + a.grau + '">' + esc(a.msg) + (a.fonte ? ' <span class="fonte">(' + esc(a.fonte) + ')</span>' : '') + '</li>').join('') + '</ul>' : '') +
-    (D.length ? (L.length ? '<b class="sub">O que mudou</b>' : '') + '<ul class="mud">' + D.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '');
+  box.innerHTML = `
+    <div class="cab"><b>${L.length ? (L.length > 1 ? 'Atenção a estes pontos' : 'Atenção') : 'O que mudou'}</b><button type="button" class="ghost" id="alFechar">Fechar aviso</button></div>
+    ${L.length ? `<ul>${L.map(a => `<li class="${a.grau}">${esc(a.msg)}${a.fonte ? ` <span class="fonte">(${esc(a.fonte)})</span>` : ''}</li>`).join('')}</ul>` : ''}
+    ${D.length ? `${L.length ? '<b class="sub">O que mudou</b>' : ''}<ul class="mud">${D.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
   $('alFechar').onclick = () => { UI.alertas = []; UI.mudancas = []; renderAlertas(); };
 }
 
@@ -820,7 +821,7 @@ let tToast = null;
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(tToast); tToast = setTimeout(() => t.hidden = true, 3200); }
 function confirmar(msg, rotulo, fn){
   const b = $('confirmBar');
-  b.innerHTML = '<span>' + esc(msg) + '</span><button type="button" class="danger" id="cfSim">' + esc(rotulo) + '</button><button type="button" id="cfNao">Cancelar</button>';
+  b.innerHTML = `<span>${esc(msg)}</span><button type="button" class="danger" id="cfSim">${esc(rotulo)}</button><button type="button" id="cfNao">Cancelar</button>`;
   b.hidden = false;
   $('cfSim').onclick = () => { b.hidden = true; fn(); };
   $('cfNao').onclick = () => { b.hidden = true; };
@@ -829,7 +830,7 @@ let fecharModalAtivo = null;
 function modal(titulo, html, onMount){
   if (fecharModalAtivo) fecharModalAtivo();
   const root = $('modalRoot');
-  root.innerHTML = '<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><h2 id="mdT">' + esc(titulo) + '</h2>' + html + '</div></div>';
+  root.innerHTML = `<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdT"><h2 id="mdT">${esc(titulo)}</h2>${html}</div></div>`;
   const onKey = e => { if (e.key === 'Escape') fechar(); };
   const fechar = () => { root.innerHTML = ''; document.removeEventListener('keydown', onKey); if (fecharModalAtivo === fechar) fecharModalAtivo = null; };
   fecharModalAtivo = fechar;
@@ -842,7 +843,7 @@ function modal(titulo, html, onMount){
 /* ---------- cabeçalho e indicadores ---------- */
 function renderTopo(){
   const sel = $('selProp');
-  sel.innerHTML = S.props.map(p => '<option value="' + esc(p.id) + '"' + (p.id === S.ativo ? ' selected' : '') + '>' + esc(p.nome) + (p.id === SEED[0].id ? ' (padrão)' : '') + '</option>').join('');
+  sel.innerHTML = S.props.map(p => `<option value="${esc(p.id)}"${p.id === S.ativo ? ' selected' : ''}>${esc(p.nome)}${p.id === SEED[0].id ? ' (padrão)' : ''}</option>`).join('');
   $('propSub').textContent = P().sub || '';
   const st = t => V.find(v => v.titulo === t).status;
   const tiles = [
@@ -853,7 +854,9 @@ function renderTopo(){
     ['Duração mínima', R.A.ciclo ? 'ciclo' : R.A.max + ' períodos', 'cadeia de disciplinas: ' + R.cadeiaDisc, st('Duração mínima de integralização')],
     ['Créditos', fmtCr(R.total), 'matrícula de ' + fmt(R.matMin) + ' a ' + fmt(R.matMax) + ' h' + (P().cfg.matMax || P().cfg.matMin ? ' (não definitivo)' : ''), st('Limites de matrícula por semestre')]
   ];
-  $('resumo').innerHTML = tiles.map(t => '<div class="tile ' + t[3] + '"><span class="lbl">' + t[0] + '</span><span class="val">' + t[1] + '</span><span class="req">' + t[2] + '</span></div>').join('');
+  $('resumo').innerHTML = tiles.map(([lbl, val, req, cls]) =>
+    `<div class="tile ${cls}"><span class="lbl">${lbl}</span><span class="val">${val}</span><span class="req">${req}</span></div>`
+  ).join('');
 }
 
 /* ---------- abas ---------- */
@@ -878,27 +881,36 @@ function perTxt(p){ return p > 0 ? p + 'º período' : 'período 0'; }
 /* rótulo curto do período de um componente, para as listas do painel */
 function perChip(x){
   const p = perDe(x);
-  if (x.tipo === 'opt') return ' <span class="muted">(optativa, ' + (p > 0 ? p + 'º' : 'período 0') + ')</span>';
-  return p ? ' <span class="muted">(' + p + 'º)</span>' : '';
+  if (x.tipo === 'opt') return ` <span class="muted">(optativa, ${p > 0 ? p + 'º' : 'período 0'})</span>`;
+  return p ? ` <span class="muted">(${p}º)</span>` : '';
 }
 function optRotulo(c){
   const o = R.optPer[c.id]; if (!o) return '';
-  const tit = o.via ? 'Pré-requisito mais adiantado: ' + R.M[o.via].n + ' (' + perTxt(o.pv) + ')' : 'Sem pré-requisito: pode ser cursada em qualquer período';
-  return '<span class="perlbl" title="' + esc(tit) + '">' + perTxt(o.p) + '</span>';
+  const tit = o.via ? `Pré-requisito mais adiantado: ${R.M[o.via].n} (${perTxt(o.pv)})` : 'Sem pré-requisito: pode ser cursada em qualquer período';
+  return `<span class="perlbl" title="${esc(tit)}">${perTxt(o.p)}</span>`;
 }
 function cardHTML(c, cls){
   const ch = chOf(c), t = num(c.teo), p = num(c.prat), e = num(c.ext);
-  const bar = c.tipo === 'ac' ? '<i class="p" style="flex:1;opacity:.35"></i>' :
-    (t ? '<i class="t" style="flex:' + t + '"></i>' : '') + (p ? '<i class="p" style="flex:' + p + '"></i>' : '') + (e ? '<i class="e" style="flex:' + e + '"></i>' : '');
+  const bar = c.tipo === 'ac'
+    ? '<i class="p" style="flex:1;opacity:.35"></i>'
+    : `${t ? `<i class="t" style="flex:${t}"></i>` : ''}${p ? `<i class="p" style="flex:${p}"></i>` : ''}${e ? `<i class="e" style="flex:${e}"></i>` : ''}`;
   const ativ = c.nat === 'aoc' || c.nat === 'aoi';
   const movel = c.tipo === 'obr' || c.tipo === 'opt';
-  return '<button type="button" class="card' + (ativ ? ' ativ' : '') + (movel ? ' movel' : '') + ' ' + cls + '" data-id="' + esc(c.id) + '" title="' + esc(c.n) + '">' +
-    '<span class="cn">' + esc(curto(c.n)) + '</span>' +
-    (c.status === 'possibilidade' ? '<span class="adec" title="' + esc(c.disc || 'Em discussão no NDE ou no Colegiado') + '">em discussão</span>' : '') +
-    (e > 0 ? '<span class="extb" title="Carga de extensão, contada à parte">extensão ' + e + ' h</span>' : (c.tipo === 'ac' && num(c.extTeto) > 0 ? (c.extFixa ? '<span class="extb" title="Extensão obrigatória para todos">extensão ' + Math.min(ch, num(c.extTeto)) + ' h, obrigatória</span>' : '<span class="extb" title="Parte que pode contar como extensão">até ' + Math.min(ch, num(c.extTeto)) + ' h de extensão</span>') : '')) +
+  let extBadge = '';
+  if (e > 0) extBadge = `<span class="extb" title="Carga de extensão, contada à parte">extensão ${e} h</span>`;
+  else if (c.tipo === 'ac' && num(c.extTeto) > 0){
+    const lim = Math.min(ch, num(c.extTeto));
+    extBadge = c.extFixa
+      ? `<span class="extb" title="Extensão obrigatória para todos">extensão ${lim} h, obrigatória</span>`
+      : `<span class="extb" title="Parte que pode contar como extensão">até ${lim} h de extensão</span>`;
+  }
+  return `<button type="button" class="card${ativ ? ' ativ' : ''}${movel ? ' movel' : ''} ${cls}" data-id="${esc(c.id)}" title="${esc(c.n)}">` +
+    `<span class="cn">${esc(curto(c.n))}</span>` +
+    (c.status === 'possibilidade' ? `<span class="adec" title="${esc(c.disc || 'Em discussão no NDE ou no Colegiado')}">em discussão</span>` : '') +
+    extBadge +
     (c.tipo === 'opt' ? optRotulo(c) : '') +
-    '<span class="cm"><span class="badge ' + esc(c.nat || '') + '">' + esc(NAT_CURTO[c.nat] || c.nat || '') + '</span><span><span class="num">' + ch + ' h</span> · ' + fmtCr(ch) + ' cr</span></span>' +
-    '<span class="tpe">' + bar + '</span></button>';
+    `<span class="cm"><span class="badge ${esc(c.nat || '')}">${esc(NAT_CURTO[c.nat] || c.nat || '')}</span><span><span class="num">${ch} h</span> · ${fmtCr(ch)} cr</span></span>` +
+    `<span class="tpe">${bar}</span></button>`;
 }
 function renderGrade(){
   const B = $('board'), C = P().comps, cfg = P().cfg;
@@ -915,25 +927,33 @@ function renderGrade(){
   };
   const ord = (a, b) => a.n.localeCompare(b.n, 'pt-BR');
   const extP = {}; C.filter(c => c.tipo === 'obr' && +c.p > 0).forEach(c => extP[c.p] = (extP[c.p] || 0) + num(c.ext));
+  const teto = num(cfg.tetoSala) || 300;
   let h = '<svg id="lk" aria-hidden="true"></svg>';
   for (let p = 1; p <= 10; p++){
-    const x = R.per[p - 1], teto = num(cfg.tetoSala) || 300;
-    const w = Math.min(100, x.sala / teto * 100);
-    h += '<div class="col" data-drop="' + p + '"><div class="colhead"><span class="t">' + p + 'º período</span>' +
-      '<span class="m">' + x.sala + ' h em sala' + (x.orient ? ' + ' + x.orient + ' h orient.' : '') + '</span>' +
-      (extP[p] ? '<span class="m" style="color:var(--ok)">inclui ' + extP[p] + ' h de extensão</span>' : '') +
-      '<span class="meter" title="Horas em sala em relação ao teto de ' + teto + ' h"><b class="' + (x.sala > teto ? 'over' : '') + '" style="width:' + w + '%"></b></span>' +
-      '</div>' +
-      C.filter(c => c.tipo === 'obr' && +c.p === p).sort((a, b) => emSala(b) - emSala(a) || ord(a, b)).map(c => cardHTML(c, clsDe(c))).join('') + '</div>';
+    const x = R.per[p - 1], w = Math.min(100, x.sala / teto * 100);
+    const cards = C.filter(c => c.tipo === 'obr' && +c.p === p).sort((a, b) => emSala(b) - emSala(a) || ord(a, b)).map(c => cardHTML(c, clsDe(c))).join('');
+    h += `<div class="col" data-drop="${p}">
+      <div class="colhead">
+        <span class="t">${p}º período</span>
+        <span class="m">${x.sala} h em sala${x.orient ? ' + ' + x.orient + ' h orient.' : ''}</span>
+        ${extP[p] ? `<span class="m" style="color:var(--ok)">inclui ${extP[p]} h de extensão</span>` : ''}
+        <span class="meter" title="Horas em sala em relação ao teto de ${teto} h"><b class="${x.sala > teto ? 'over' : ''}" style="width:${w}%"></b></span>
+      </div>${cards}</div>`;
   }
   const semPer = C.filter(c => c.tipo === 'obr' && !(+c.p > 0));
   const banco = C.filter(c => c.tipo === 'opt').sort((a, b) => R.optPer[a.id].p - R.optPer[b.id].p || ord(a, b));
   const rub = C.filter(c => c.tipo === 'ac');
-  h += '<div class="col" data-drop="sem"><div class="colhead"><span class="t">Obrigatórios sem período</span><span class="m">todo obrigatório precisa de período</span></div>' +
-       (semPer.length ? semPer.map(c => cardHTML(c, clsDe(c))).join('') : '<p class="vazio">Nenhum.</p>') +
-       '<div class="colhead" style="margin-top:10px"><span class="t">Flexíveis</span><span class="m">' + fmt(R.acCH) + ' h</span></div>' + rub.map(c => cardHTML(c, clsDe(c))).join('') + '</div>';
-  h += '<div class="col" data-drop="banco"><div class="colhead"><span class="t">Banco de optativas</span><span class="m">exigidas ' + fmt(R.optExig) + ' h · período pelo pré-requisito</span></div>' +
-       banco.map((c, i) => { const p = R.optPer[c.id].p, ant = i ? R.optPer[banco[i - 1].id].p : null; return (p !== ant ? '<p class="grp-opt">' + (p > 0 ? perTxt(p) : 'Período 0 · sem pré-requisito') + '</p>' : '') + cardHTML(c, clsDe(c)); }).join('') + '</div>';
+  h += `<div class="col" data-drop="sem">
+    <div class="colhead"><span class="t">Obrigatórios sem período</span><span class="m">todo obrigatório precisa de período</span></div>
+    ${semPer.length ? semPer.map(c => cardHTML(c, clsDe(c))).join('') : '<p class="vazio">Nenhum.</p>'}
+    <div class="colhead" style="margin-top:10px"><span class="t">Flexíveis</span><span class="m">${fmt(R.acCH)} h</span></div>
+    ${rub.map(c => cardHTML(c, clsDe(c))).join('')}</div>`;
+  h += `<div class="col" data-drop="banco">
+    <div class="colhead"><span class="t">Banco de optativas</span><span class="m">exigidas ${fmt(R.optExig)} h · período pelo pré-requisito</span></div>
+    ${banco.map((c, i) => {
+      const p = R.optPer[c.id].p, ant = i ? R.optPer[banco[i - 1].id].p : null;
+      return (p !== ant ? `<p class="grp-opt">${p > 0 ? perTxt(p) : 'Período 0 · sem pré-requisito'}</p>` : '') + cardHTML(c, clsDe(c));
+    }).join('')}</div>`;
   B.innerHTML = h;
   B.classList.toggle('ligando', UI.ligar);
   ['Links', 'Crit', 'Ligar'].forEach(k => { const on = UI[k.toLowerCase()]; $('ck' + k).checked = on; $('tg' + k).classList.toggle('on', on); });
@@ -966,63 +986,84 @@ function desenharLigacoes(){
 }
 
 /* ---------- editor do componente ---------- */
-function opcoes(obj, atual){ return Object.entries(obj).map(([k, v]) => '<option value="' + k + '"' + (k === atual ? ' selected' : '') + '>' + v + '</option>').join(''); }
+function opcoes(obj, atual){ return Object.entries(obj).map(([k, v]) => `<option value="${k}"${k === atual ? ' selected' : ''}>${v}</option>`).join(''); }
+function opcoesPeriodo(atual, zeroRotulo){
+  return `<option value="0"${!(+atual > 0) ? ' selected' : ''}>${zeroRotulo}</option>` +
+    Array.from({length:10}, (_, i) => `<option value="${i + 1}"${+atual === i + 1 ? ' selected' : ''}>${i + 1}º</option>`).join('');
+}
+function aplicarCampo(c, f, el){
+  if (f === 'isext'){
+    if (el.checked){ const t = num(c.teo) + num(c.prat); c.ext = t || 60; c.teo = 0; c.prat = 0; }
+    else { c.teo = num(c.ext); c.ext = 0; }
+  } else if (f === 'bas' || f === 'a13' || f === 'extFixa') c[f] = el.checked;
+  else if (f === 'status'){ if (el.checked) c.status = 'possibilidade'; else { delete c.status; delete c.disc; } }
+  else if (['teo', 'prat', 'ext', 'ch', 'p', 'extTeto'].includes(f)) c[f] = Math.max(0, num(el.value));
+  else if (f === 'tipo'){
+    const prev = c.tipo;
+    if (prev === 'opt' && el.value === 'obr') c.p = (R.optPer[c.id] && R.optPer[c.id].p) || 1;
+    c.tipo = el.value;
+    if (c.tipo === 'ac'){ c.ch = chOf(Object.assign({}, c, {tipo:'obr'})) || 120; c.teo = 0; c.prat = 0; c.ext = 0; c.nat = 'apr'; c.eixo = 'ac'; c.p = 0; }
+    else if (prev === 'ac'){ if (num(c.teo) + num(c.prat) + num(c.ext) === 0 && num(c.ch) > 0) c.teo = num(c.ch); if (c.nat === 'apr') c.nat = 'disc'; }
+    if (c.tipo === 'opt') c.p = 0;
+  }
+  else c[f] = el.value;
+}
 function editorHTML(c){
   const o = c.tipo === 'opt' ? R.optPer[c.id] : null;
-  const perOpts = '<option value="0"' + (!(+c.p > 0) ? ' selected' : '') + '>Sem período</option>' + Array.from({length:10}, (_, i) => '<option value="' + (i + 1) + '"' + (+c.p === i + 1 ? ' selected' : '') + '>' + (i + 1) + 'º</option>').join('');
   const ac = c.tipo === 'ac';
   const dep = P().comps.filter(x => (x.pre || []).includes(c.id));
   const outros = P().comps.filter(x => x.id !== c.id && !(c.pre || []).includes(x.id) && x.tipo !== 'ac')
     .sort((a, b) => (num(a.p) || 99) - (num(b.p) || 99) || a.n.localeCompare(b.n, 'pt-BR'));
-  return '<div class="form" data-ed="' + esc(c.id) + '">' +
-    '<label class="f full">Nome<input type="text" id="ed-n" data-f="n" value="' + esc(c.n) + '"></label>' +
-    '<label class="f">Tipo<select id="ed-tipo" data-f="tipo">' + opcoes(TIPO, c.tipo) + '</select></label>' +
-    '<label class="f">Natureza<select id="ed-nat" data-f="nat">' + opcoes(NAT, c.nat) + '</select></label>' +
-    '<label class="f">Eixo<select id="ed-eixo" data-f="eixo">' + opcoes(EIXO, c.eixo) + '</select></label>' +
-    (o ? '<div class="f" style="display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted)">Período<span style="color:var(--ink);font-size:.86rem">' + (o.via ? o.p + 'º, após ' + esc(R.M[o.via].n) + ' (' + perTxt(o.pv) + ')' : 'Período 0, sem pré-requisito') + '</span></div>'
-       : '<label class="f">Período<select id="ed-p" data-f="p">' + perOpts + '</select></label>') +
-    (ac ? '<label class="f full">Carga horária<input type="number" id="ed-ch" data-f="ch" min="0" step="15" value="' + num(c.ch) + '"></label>' :
-    '<div class="full ch3">' +
-      '<label class="f"><span class="t-teo">CH teórica</span><input type="number" id="ed-teo" data-f="teo" min="0" step="15" value="' + num(c.teo) + '"></label>' +
-      '<label class="f"><span class="t-prat">CH prática</span><input type="number" id="ed-prat" data-f="prat" min="0" step="15" value="' + num(c.prat) + '"></label>' +
-      '<label class="f"><span class="t-ext">CH extensão</span><input type="number" id="ed-ext" data-f="ext" min="0" step="15" value="' + num(c.ext) + '"' + (num(c.ext) ? '' : ' disabled') + '></label>' +
-    '</div>' +
-    '<label class="chk full"><input type="checkbox" id="ed-isext" data-f="isext"' + (num(c.ext) ? ' checked' : '') + '> Componente de extensão</label>') +
-    '<div class="full stat"><span>Total <b>' + chOf(c) + ' h</b></span><span>Créditos <b>' + fmtCr(chOf(c)) + '</b></span><span>' + (emSala(c) && c.tipo === 'obr' ? 'Ocupa dia no horário' : 'Não ocupa dia no horário') + '</span></div>' +
-    '<label class="chk full"><input type="checkbox" id="ed-status" data-f="status"' + (c.status === 'possibilidade' ? ' checked' : '') + '> Em discussão</label>' +
-    (c.status === 'possibilidade' ? '<label class="f full">O que está em discussão<textarea id="ed-disc" data-f="disc" rows="2" placeholder="Pode ficar em branco">' + esc(c.disc || '') + '</textarea></label>' : '') +
-    (ac ? '<label class="f full">Até quanto pode contar como extensão (h)<input type="number" id="ed-extTeto" data-f="extTeto" min="0" step="15" value="' + num(c.extTeto) + '"></label>' +
-      '<label class="chk full"><input type="checkbox" id="ed-extFixa" data-f="extFixa"' + (c.extFixa ? ' checked' : '') + '> Extensão obrigatória para todos (entra na parte fixa)</label>' : '') +
-    '<label class="chk full"><input type="checkbox" id="ed-bas" data-f="bas"' + (c.bas ? ' checked' : '') + '> Conta como conteúdo básico profissional</label>' +
-    '<label class="chk full"><input type="checkbox" id="ed-a13" data-f="a13"' + (c.a13 ? ' checked' : '') + '> Conta no teto de atividades complementares e prática jurídica</label>' +
-    '<label class="f full">Observação<textarea id="ed-obs" data-f="obs" rows="2">' + esc(c.obs || '') + '</textarea></label>' +
-    '</div>' +
-    '<div class="sec"><h3>Pré-requisitos</h3><div class="chips">' +
-      ((c.pre || []).length ? c.pre.map(p => { const x = R.M[p]; return '<div class="chip"><span class="nm">' + esc(x ? x.n : p) + (x ? perChip(x) : '') + '</span><span class="acts"><label class="chk"><input type="checkbox" data-ded="' + esc(p) + '"' + ((c.ded || []).includes(p) ? ' checked' : '') + '> deduzido</label><button type="button" class="ghost" data-rm="' + esc(p) + '" aria-label="Remover pré-requisito">✕</button></span></div>'; }).join('') : '<p class="foot">Nenhum.</p>') +
-    '</div><label class="f" style="display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted)">Acrescentar pré-requisito<select id="ed-add" style="width:100%"><option value="">Escolher componente</option>' +
-      outros.map(x => '<option value="' + esc(x.id) + '">' + (+x.p > 0 ? x.p + 'º · ' : (x.tipo === 'opt' ? 'opt. · ' : '')) + esc(x.n) + '</option>').join('') + '</select></label></div>' +
-    '<div class="sec"><h3>É pré-requisito de</h3>' + (dep.length ? '<div class="chips">' + dep.map(x => '<div class="chip"><span class="nm">' + esc(x.n) + perChip(x) + '</span></div>').join('') + '</div>' : '<p class="foot">Nenhum componente.</p>') + '</div>' +
-    '<div><button type="button" class="danger" id="ed-del">Excluir componente</button></div>';
+  const preChips = (c.pre || []).length
+    ? c.pre.map(p => {
+        const x = R.M[p];
+        return `<div class="chip"><span class="nm">${esc(x ? x.n : p)}${x ? perChip(x) : ''}</span><span class="acts"><label class="chk"><input type="checkbox" data-ded="${esc(p)}"${(c.ded || []).includes(p) ? ' checked' : ''}> deduzido</label><button type="button" class="ghost" data-rm="${esc(p)}" aria-label="Remover pré-requisito">✕</button></span></div>`;
+      }).join('')
+    : '<p class="foot">Nenhum.</p>';
+  return `
+    <div class="form" data-ed="${esc(c.id)}">
+      <label class="f full">Nome<input type="text" id="ed-n" data-f="n" value="${esc(c.n)}"></label>
+      <label class="f">Tipo<select id="ed-tipo" data-f="tipo">${opcoes(TIPO, c.tipo)}</select></label>
+      <label class="f">Natureza<select id="ed-nat" data-f="nat">${opcoes(NAT, c.nat)}</select></label>
+      <label class="f">Eixo<select id="ed-eixo" data-f="eixo">${opcoes(EIXO, c.eixo)}</select></label>
+      ${o
+        ? `<div class="f" style="display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted)">Período<span style="color:var(--ink);font-size:.86rem">${o.via ? `${o.p}º, após ${esc(R.M[o.via].n)} (${perTxt(o.pv)})` : 'Período 0, sem pré-requisito'}</span></div>`
+        : `<label class="f">Período<select id="ed-p" data-f="p">${opcoesPeriodo(c.p, 'Sem período')}</select></label>`}
+      ${ac
+        ? `<label class="f full">Carga horária<input type="number" id="ed-ch" data-f="ch" min="0" step="15" value="${num(c.ch)}"></label>`
+        : `<div class="full ch3">
+            <label class="f"><span class="t-teo">CH teórica</span><input type="number" id="ed-teo" data-f="teo" min="0" step="15" value="${num(c.teo)}"></label>
+            <label class="f"><span class="t-prat">CH prática</span><input type="number" id="ed-prat" data-f="prat" min="0" step="15" value="${num(c.prat)}"></label>
+            <label class="f"><span class="t-ext">CH extensão</span><input type="number" id="ed-ext" data-f="ext" min="0" step="15" value="${num(c.ext)}"${num(c.ext) ? '' : ' disabled'}></label>
+          </div>
+          <label class="chk full"><input type="checkbox" id="ed-isext" data-f="isext"${num(c.ext) ? ' checked' : ''}> Componente de extensão</label>`}
+      <div class="full stat"><span>Total <b>${chOf(c)} h</b></span><span>Créditos <b>${fmtCr(chOf(c))}</b></span><span>${emSala(c) && c.tipo === 'obr' ? 'Ocupa dia no horário' : 'Não ocupa dia no horário'}</span></div>
+      <label class="chk full"><input type="checkbox" id="ed-status" data-f="status"${c.status === 'possibilidade' ? ' checked' : ''}> Em discussão</label>
+      ${c.status === 'possibilidade' ? `<label class="f full">O que está em discussão<textarea id="ed-disc" data-f="disc" rows="2" placeholder="Pode ficar em branco">${esc(c.disc || '')}</textarea></label>` : ''}
+      ${ac
+        ? `<label class="f full">Até quanto pode contar como extensão (h)<input type="number" id="ed-extTeto" data-f="extTeto" min="0" step="15" value="${num(c.extTeto)}"></label>
+          <label class="chk full"><input type="checkbox" id="ed-extFixa" data-f="extFixa"${c.extFixa ? ' checked' : ''}> Extensão obrigatória para todos (entra na parte fixa)</label>`
+        : ''}
+      <label class="chk full"><input type="checkbox" id="ed-bas" data-f="bas"${c.bas ? ' checked' : ''}> Conta como conteúdo básico profissional</label>
+      <label class="chk full"><input type="checkbox" id="ed-a13" data-f="a13"${c.a13 ? ' checked' : ''}> Conta no teto de atividades complementares e prática jurídica</label>
+      <label class="f full">Observação<textarea id="ed-obs" data-f="obs" rows="2">${esc(c.obs || '')}</textarea></label>
+    </div>
+    <div class="sec">
+      <h3>Pré-requisitos</h3>
+      <div class="chips">${preChips}</div>
+      <label class="f" style="display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted)">Acrescentar pré-requisito
+        <select id="ed-add" style="width:100%"><option value="">Escolher componente</option>${outros.map(x => `<option value="${esc(x.id)}">${+x.p > 0 ? x.p + 'º · ' : (x.tipo === 'opt' ? 'opt. · ' : '')}${esc(x.n)}</option>`).join('')}</select>
+      </label>
+    </div>
+    <div class="sec">
+      <h3>É pré-requisito de</h3>
+      ${dep.length ? `<div class="chips">${dep.map(x => `<div class="chip"><span class="nm">${esc(x.n)}${perChip(x)}</span></div>`).join('')}</div>` : '<p class="foot">Nenhum componente.</p>'}
+    </div>
+    <div><button type="button" class="danger" id="ed-del">Excluir componente</button></div>`;
 }
 function ligarEditor(box, c, aoMudar){
   box.querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => {
-    const f = el.dataset.f;
-    if (f === 'isext'){
-      if (el.checked){ const t = num(c.teo) + num(c.prat); c.ext = t || 60; c.teo = 0; c.prat = 0; }
-      else { c.teo = num(c.ext); c.ext = 0; }
-    } else if (f === 'bas' || f === 'a13') c[f] = el.checked;
-    else if (f === 'extFixa') c.extFixa = el.checked;
-    else if (f === 'status'){ if (el.checked) c.status = 'possibilidade'; else { delete c.status; delete c.disc; } }
-    else if (['teo', 'prat', 'ext', 'ch', 'p', 'extTeto'].includes(f)) c[f] = Math.max(0, num(el.value));
-    else if (f === 'tipo'){
-      const prev = c.tipo;
-      if (prev === 'opt' && el.value === 'obr') c.p = (R.optPer[c.id] && R.optPer[c.id].p) || 1;
-      c.tipo = el.value;
-      if (c.tipo === 'ac'){ c.ch = chOf(Object.assign({}, c, {tipo:'obr'})) || 120; c.teo = 0; c.prat = 0; c.ext = 0; c.nat = 'apr'; c.eixo = 'ac'; c.p = 0; }
-      else if (prev === 'ac'){ if (num(c.teo) + num(c.prat) + num(c.ext) === 0 && num(c.ch) > 0) c.teo = num(c.ch); if (c.nat === 'apr') c.nat = 'disc'; }
-      if (c.tipo === 'opt') c.p = 0;
-    }
-    else c[f] = el.value;
+    aplicarCampo(c, el.dataset.f, el);
     aoMudar();
   }));
   box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { c.pre = (c.pre || []).filter(x => x !== b.dataset.rm); c.ded = (c.ded || []).filter(x => x !== b.dataset.rm); aoMudar(); }));
@@ -1030,17 +1071,21 @@ function ligarEditor(box, c, aoMudar){
   const add = box.querySelector('#ed-add');
   if (add) add.addEventListener('change', () => { if (add.value){ c.pre = (c.pre || []).concat(add.value); aoMudar(); } });
   const del = box.querySelector('#ed-del');
-  if (del) del.addEventListener('click', () => { if (fecharModalAtivo) fecharModalAtivo(); $('confirmBar').scrollIntoView({block:'nearest'}); confirmar('Excluir "' + c.n + '" e retirá-lo dos pré-requisitos dos demais?', 'Excluir', () => {
-    const Cs = P().comps; P().comps = Cs.filter(x => x.id !== c.id);
-    P().comps.forEach(x => { x.pre = (x.pre || []).filter(p => p !== c.id); x.ded = (x.ded || []).filter(p => p !== c.id); });
-    UI.sel = null; if (UI.de === c.id) UI.de = null; mudou(); toast('Componente excluído');
-  }); });
+  if (del) del.addEventListener('click', () => {
+    if (fecharModalAtivo) fecharModalAtivo();
+    $('confirmBar').scrollIntoView({block:'nearest'});
+    confirmar(`Excluir "${c.n}" e retirá-lo dos pré-requisitos dos demais?`, 'Excluir', () => {
+      P().comps = P().comps.filter(x => x.id !== c.id);
+      P().comps.forEach(x => { x.pre = (x.pre || []).filter(p => p !== c.id); x.ded = (x.ded || []).filter(p => p !== c.id); });
+      UI.sel = null; if (UI.de === c.id) UI.de = null; mudou(); toast('Componente excluído');
+    });
+  });
 }
 function renderDetalhe(){
   const box = $('detalhe'), c = UI.sel ? comp(UI.sel) : null;
   box.hidden = !c; $('gradeLayout').classList.toggle('com-painel', !!c);
   if (!c){ box.innerHTML = ''; return; }
-  box.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Componente</h2><button type="button" class="ghost" id="ed-x">Fechar</button></div>' + editorHTML(c);
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Componente</h2><button type="button" class="ghost" id="ed-x">Fechar</button></div>${editorHTML(c)}`;
   $('ed-x').onclick = () => { UI.sel = null; render(); };
   ligarEditor(box, c, mudou);
 }
@@ -1055,42 +1100,54 @@ function adicionar(){
 function renderTabela(){
   const C = P().comps;
   const grupos = [['obr', 'Componentes obrigatórios'], ['opt', 'Banco de optativas (não somado; a soma usa a CH de optativas exigida)'], ['ac', 'Flexíveis']];
-  const cell = (c, f) => c.tipo === 'ac' ? '<td class="r muted">—</td>' : '<td class="r"><input type="number" min="0" step="15" id="t-' + f + '-' + esc(c.id) + '" data-id="' + esc(c.id) + '" data-f="' + f + '" value="' + num(c[f]) + '"' + (f === 'ext' && !num(c.ext) ? ' disabled' : '') + ' aria-label="' + f + '"></td>';
-  let h = '<thead><tr><th>Componente</th><th>Natureza</th><th>Eixo</th><th>Per.</th><th class="r t-teo">CH teór.</th><th class="r t-prat">CH prát.</th><th class="c t-ext">Ext.</th><th class="r t-ext">CH ext.</th><th class="r">Total</th><th class="r">Créd.</th><th class="c">Básico</th><th class="c" title="Conta no teto de atividades complementares e prática jurídica (20% da carga total)">AC ou prática (20%)</th><th>Pré-requisitos</th><th></th></tr></thead><tbody>';
-  grupos.forEach(([t, nome]) => {
+  const cell = (c, f) => c.tipo === 'ac'
+    ? '<td class="r muted">—</td>'
+    : `<td class="r"><input type="number" min="0" step="15" id="t-${f}-${esc(c.id)}" data-id="${esc(c.id)}" data-f="${f}" value="${num(c[f])}"${f === 'ext' && !num(c.ext) ? ' disabled' : ''} aria-label="${f}"></td>`;
+  const corpo = grupos.map(([t, nome]) => {
     const cs = C.filter(c => c.tipo === t).sort((a, b) => (num(a.p) || 99) - (num(b.p) || 99) || a.n.localeCompare(b.n, 'pt-BR'));
-    if (!cs.length) return;
-    h += '<tr class="grp"><td colspan="14">' + nome + '</td></tr>';
-    cs.forEach(c => {
-      const per = '<select data-id="' + esc(c.id) + '" data-f="p" id="t-p-' + esc(c.id) + '" aria-label="Período"><option value="0">—</option>' + Array.from({length:10}, (_, i) => '<option value="' + (i + 1) + '"' + (+c.p === i + 1 ? ' selected' : '') + '>' + (i + 1) + 'º</option>').join('') + '</select>';
+    if (!cs.length) return '';
+    return `<tr class="grp"><td colspan="14">${nome}</td></tr>` + cs.map(c => {
+      const id = esc(c.id);
+      const perCell = t === 'obr'
+        ? `<select data-id="${id}" data-f="p" id="t-p-${id}" aria-label="Período">${opcoesPeriodo(c.p, '—')}</select>`
+        : t === 'opt'
+          ? `<span class="muted" title="Pelo pré-requisito">${R.optPer[c.id].p > 0 ? R.optPer[c.id].p + 'º' : '0'}</span>`
+          : '<span class="muted">—</span>';
       const pre = (c.pre || []).map(p => esc(R.M[p] ? curto(R.M[p].n) : p) + ((c.ded || []).includes(p) ? ' <i>(ded.)</i>' : '')).join('; ') || '—';
-      h += '<tr>' +
-        '<td><input type="text" data-id="' + esc(c.id) + '" data-f="n" id="t-n-' + esc(c.id) + '" value="' + esc(c.n) + '" aria-label="Nome"></td>' +
-        '<td><select data-id="' + esc(c.id) + '" data-f="nat" id="t-nat-' + esc(c.id) + '" aria-label="Natureza">' + opcoes(NAT_CURTO, c.nat) + '</select></td>' +
-        '<td><select data-id="' + esc(c.id) + '" data-f="eixo" id="t-eixo-' + esc(c.id) + '" aria-label="Eixo">' + opcoes(EIXO, c.eixo) + '</select></td>' +
-        '<td>' + (t === 'obr' ? per : t === 'opt' ? '<span class="muted" title="Pelo pré-requisito">' + (R.optPer[c.id].p > 0 ? R.optPer[c.id].p + 'º' : '0') + '</span>' : '<span class="muted">—</span>') + '</td>' +
-        cell(c, 'teo') + cell(c, 'prat') +
-        (c.tipo === 'ac' ? '<td class="c muted">—</td>' : '<td class="c"><input type="checkbox" data-id="' + esc(c.id) + '" data-f="isext" id="t-isext-' + esc(c.id) + '"' + (num(c.ext) ? ' checked' : '') + ' aria-label="Componente de extensão"></td>') +
-        cell(c, 'ext') +
-        (c.tipo === 'ac' ? '<td class="r"><input type="number" min="0" step="15" data-id="' + esc(c.id) + '" data-f="ch" id="t-ch-' + esc(c.id) + '" value="' + num(c.ch) + '" aria-label="Carga horária"></td>' : '<td class="r num">' + chOf(c) + '</td>') +
-        '<td class="r num">' + fmtCr(chOf(c)) + '</td>' +
-        '<td class="c"><input type="checkbox" data-id="' + esc(c.id) + '" data-f="bas" id="t-bas-' + esc(c.id) + '"' + (c.bas ? ' checked' : '') + ' aria-label="Básico profissional"></td>' +
-        '<td class="c"><input type="checkbox" data-id="' + esc(c.id) + '" data-f="a13" id="t-a13-' + esc(c.id) + '"' + (c.a13 ? ' checked' : '') + ' aria-label="Conta em atividades complementares ou prática (20%)"></td>' +
-        '<td class="pre">' + pre + '</td>' +
-        '<td><button type="button" data-edit="' + esc(c.id) + '">Editar</button></td></tr>';
-    });
-  });
-  h += '</tbody><tfoot><tr><td colspan="8">Total do curso: ' + fmt(R.obrCH) + ' h de obrigatórios, ' + fmt(R.optExig) + ' h de optativas exigidas e ' + fmt(R.acCH) + ' h de flexíveis. A extensão (' + fmt(R.extMin) + ' h fixas) está dentro dessas horas.</td><td class="r num">' + fmt(R.total) + '</td><td class="r num">' + fmtCr(R.total) + '</td><td colspan="4"></td></tr></tfoot>';
-  $('tbl').innerHTML = h;
-  $('tbl').querySelectorAll('[data-f]').forEach(el => el.addEventListener('change', () => {
-    const c = comp(el.dataset.id), f = el.dataset.f; if (!c) return;
-    if (f === 'isext'){ if (el.checked){ const t = num(c.teo) + num(c.prat); c.ext = t || 60; c.teo = 0; c.prat = 0; } else { c.teo = num(c.ext); c.ext = 0; } }
-    else if (f === 'bas' || f === 'a13') c[f] = el.checked;
-    else if (['teo', 'prat', 'ext', 'ch', 'p'].includes(f)) c[f] = Math.max(0, num(el.value));
-    else c[f] = el.value;
-    mudou();
-  }));
-  $('tbl').querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => abrirEditorModal(b.dataset.edit)));
+      return `<tr>
+        <td><input type="text" data-id="${id}" data-f="n" id="t-n-${id}" value="${esc(c.n)}" aria-label="Nome"></td>
+        <td><select data-id="${id}" data-f="nat" id="t-nat-${id}" aria-label="Natureza">${opcoes(NAT_CURTO, c.nat)}</select></td>
+        <td><select data-id="${id}" data-f="eixo" id="t-eixo-${id}" aria-label="Eixo">${opcoes(EIXO, c.eixo)}</select></td>
+        <td>${perCell}</td>
+        ${cell(c, 'teo')}${cell(c, 'prat')}
+        ${c.tipo === 'ac' ? '<td class="c muted">—</td>' : `<td class="c"><input type="checkbox" data-id="${id}" data-f="isext" id="t-isext-${id}"${num(c.ext) ? ' checked' : ''} aria-label="Componente de extensão"></td>`}
+        ${cell(c, 'ext')}
+        ${c.tipo === 'ac' ? `<td class="r"><input type="number" min="0" step="15" data-id="${id}" data-f="ch" id="t-ch-${id}" value="${num(c.ch)}" aria-label="Carga horária"></td>` : `<td class="r num">${chOf(c)}</td>`}
+        <td class="r num">${fmtCr(chOf(c))}</td>
+        <td class="c"><input type="checkbox" data-id="${id}" data-f="bas" id="t-bas-${id}"${c.bas ? ' checked' : ''} aria-label="Básico profissional"></td>
+        <td class="c"><input type="checkbox" data-id="${id}" data-f="a13" id="t-a13-${id}"${c.a13 ? ' checked' : ''} aria-label="Conta em atividades complementares ou prática (20%)"></td>
+        <td class="pre">${pre}</td>
+        <td><button type="button" data-edit="${id}">Editar</button></td>
+      </tr>`;
+    }).join('');
+  }).join('');
+  $('tbl').innerHTML = `
+    <thead><tr>
+      <th>Componente</th><th>Natureza</th><th>Eixo</th><th>Per.</th>
+      <th class="r t-teo">CH teór.</th><th class="r t-prat">CH prát.</th>
+      <th class="c t-ext">Ext.</th><th class="r t-ext">CH ext.</th>
+      <th class="r">Total</th><th class="r">Créd.</th>
+      <th class="c">Básico</th>
+      <th class="c" title="Conta no teto de atividades complementares e prática jurídica (20% da carga total)">AC ou prática (20%)</th>
+      <th>Pré-requisitos</th><th></th>
+    </tr></thead>
+    <tbody>${corpo}</tbody>
+    <tfoot><tr>
+      <td colspan="8">Total do curso: ${fmt(R.obrCH)} h de obrigatórios, ${fmt(R.optExig)} h de optativas exigidas e ${fmt(R.acCH)} h de flexíveis. A extensão (${fmt(R.extMin)} h fixas) está dentro dessas horas.</td>
+      <td class="r num">${fmt(R.total)}</td>
+      <td class="r num">${fmtCr(R.total)}</td>
+      <td colspan="4"></td>
+    </tr></tfoot>`;
 }
 function abrirEditorModal(id){
   const c = comp(id); if (!c) return;
@@ -1110,24 +1167,32 @@ function renderConf(){
     ['matMax', 'Matrícula máxima (vazio: base ÷ duração mínima)', 'h'], ['matMin', 'Matrícula mínima (vazio: base ÷ prazo máximo)', 'h']
   ];
   const flex = P().comps.find(c => c.tipo === 'ac' && Array.isArray(c.extTetoOpcoes));
-  $('params').innerHTML = campos.map(([k, rot, u]) => '<label class="f">' + rot + ' (' + u + ')<input type="number" min="' + (k === 'durMin' || k === 'perMax' ? 1 : 0) + '" step="' + (u === 'h' ? 15 : 1) + '" id="pa-' + k + '" data-k="' + k + '" value="' + (cfg[k] == null ? '' : cfg[k]) + '"' + (k === 'matMax' || k === 'matMin' ? ' placeholder="' + fmt(k === 'matMax' ? R.matMaxRegra : R.matMinRegra) + '"' : '') + '></label>').join('');
-  if (flex) $('params').insertAdjacentHTML('beforeend', '<label class="f">Extensão que pode contar no bloco flexível (h)<select id="pa-flex">' +
-    flex.extTetoOpcoes.map(v => '<option value="' + v + '"' + (num(flex.extTeto) === v ? ' selected' : '') + '>até ' + v + ' h de ' + chOf(flex) + ' h</option>').join('') + '</select></label>');
+  $('params').innerHTML = campos.map(([k, rot, u]) => `
+    <label class="f">${rot} (${u})<input type="number" min="${k === 'durMin' || k === 'perMax' ? 1 : 0}" step="${u === 'h' ? 15 : 1}" id="pa-${k}" data-k="${k}" value="${cfg[k] == null ? '' : cfg[k]}"${k === 'matMax' || k === 'matMin' ? ` placeholder="${fmt(k === 'matMax' ? R.matMaxRegra : R.matMinRegra)}"` : ''}></label>`).join('') +
+    (flex ? `<label class="f">Extensão que pode contar no bloco flexível (h)<select id="pa-flex">${flex.extTetoOpcoes.map(v => `<option value="${v}"${num(flex.extTeto) === v ? ' selected' : ''}>até ${v} h de ${chOf(flex)} h</option>`).join('')}</select></label>` : '');
   if (flex) $('params').querySelector('#pa-flex').addEventListener('change', e => { flex.extTeto = num(e.target.value); mudou(); });
   $('params').querySelectorAll('input').forEach(el => el.addEventListener('change', () => {
     const k = el.dataset.k, minV = k === 'durMin' || k === 'perMax' ? 1 : 0;
     cfg[k] = el.value === '' ? (k === 'matMax' || k === 'matMin' ? null : DEF_CFG[k]) : Math.max(minV, num(el.value)); mudou();
   }));
-  const bloco = v => '<div class="check"><span class="pill ' + v.status + '">' + ({ok:'Cumpre', warn:'Atenção', bad:'Não cumpre', disc:'Em discussão'})[v.status] + '</span><div class="body">' +
-    '<h3>' + esc(v.titulo) + '</h3><span class="v">' + esc(v.valor) + '</span><span class="s">Exigência: ' + esc(v.exig) + ' · Fonte: ' + esc(v.fonte) + '</span>' +
-    (v.itens.length ? '<ul>' + v.itens.slice(0, 12).map(i => '<li>' + esc(i) + '</li>').join('') + (v.itens.length > 12 ? '<li>e mais ' + (v.itens.length - 12) + '</li>' : '') + '</ul>' : '') + '</div></div>';
+  const rotSt = {ok:'Cumpre', warn:'Atenção', bad:'Não cumpre', disc:'Em discussão'};
+  const bloco = v => `
+    <div class="check">
+      <span class="pill ${v.status}">${rotSt[v.status]}</span>
+      <div class="body">
+        <h3>${esc(v.titulo)}</h3>
+        <span class="v">${esc(v.valor)}</span>
+        <span class="s">Exigência: ${esc(v.exig)} · Fonte: ${esc(v.fonte)}</span>
+        ${v.itens.length ? `<ul>${v.itens.slice(0, 12).map(i => `<li>${esc(i)}</li>`).join('')}${v.itens.length > 12 ? `<li>e mais ${v.itens.length - 12}</li>` : ''}</ul>` : ''}
+      </div>
+    </div>`;
   $('chkNorma').innerHTML = V.filter(v => v.grupo === 'norma').map(bloco).join('');
   $('chkNde').innerHTML = V.filter(v => v.grupo === 'nde').map(bloco).join('');
 }
 
 /* ---------- totais ---------- */
 /* Categorias primárias, como no histórico escolar da UFPB. A extensão não é categoria primária: sobrepõe-se a estas e conta à parte. */
-function catHist(R, comps){
+function catHist(R){
   return [
     {k:'bas', nome:'Básicos profissionais', ch:R.bas, cor:'var(--s1)'},
     {k:'cobr', nome:'Complementares obrigatórios', ch:R.obrCH - R.bas, cor:'var(--s4)'},
@@ -1141,34 +1206,52 @@ function extPorCat(R, comps){
   return {bas: obr.filter(c => c.bas).reduce((a, c) => a + num(c.ext), 0), cobr: obr.filter(c => !c.bas).reduce((a, c) => a + num(c.ext), 0), opt: 0, flex: R.extApr};
 }
 function renderTotais(){
-  const cfg = P().cfg;
-  const H = catHist(R, P().comps);
-  const tCat = '<div class="box"><h2>Totalização no formato do histórico</h2><div class="tbl-wrap"><table><thead>' +
-    '<tr><th rowspan="2"></th><th class="r" rowspan="2">Básicos profissionais</th><th class="c" colspan="' + (H.length - 1) + '">Componentes curriculares complementares</th><th class="r" rowspan="2">Total</th></tr>' +
-    '<tr>' + H.slice(1).map(x => '<th class="r">' + esc(x.nome.replace('Complementares o', 'O')) + '</th>').join('') + '</tr></thead><tbody>' +
-    '<tr><td>Exigido (h)</td>' + H.map(x => '<td class="r num">' + fmt(x.ch) + '</td>').join('') + '<td class="r num"><b>' + fmt(R.total) + '</b></td></tr>' +
-    '<tr><td>Créditos</td>' + H.map(x => '<td class="r num">' + fmtCr(x.ch) + '</td>').join('') + '<td class="r num">' + fmtCr(R.total) + '</td></tr>' +
-    '</tbody></table></div>' +
-    '<p class="foot">Mesma organização da totalização do histórico escolar. A extensão não entra nestas categorias: ela se sobrepõe a elas e é contada à parte, no quadro Creditação de extensão. Um crédito equivale a 15 h.</p></div>';
+  const cfg = P().cfg, comps = P().comps;
+  const H = catHist(R);
+  const tCat = `
+    <div class="box">
+      <h2>Totalização no formato do histórico</h2>
+      <div class="tbl-wrap"><table>
+        <thead>
+          <tr><th rowspan="2"></th><th class="r" rowspan="2">Básicos profissionais</th><th class="c" colspan="${H.length - 1}">Componentes curriculares complementares</th><th class="r" rowspan="2">Total</th></tr>
+          <tr>${H.slice(1).map(x => `<th class="r">${esc(x.nome.replace('Complementares o', 'O'))}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          <tr><td>Exigido (h)</td>${H.map(x => `<td class="r num">${fmt(x.ch)}</td>`).join('')}<td class="r num"><b>${fmt(R.total)}</b></td></tr>
+          <tr><td>Créditos</td>${H.map(x => `<td class="r num">${fmtCr(x.ch)}</td>`).join('')}<td class="r num">${fmtCr(R.total)}</td></tr>
+        </tbody>
+      </table></div>
+      <p class="foot">Mesma organização da totalização do histórico escolar. A extensão não entra nestas categorias: ela se sobrepõe a elas e é contada à parte, no quadro Creditação de extensão. Um crédito equivale a 15 h.</p>
+    </div>`;
 
-  const obr = P().comps.filter(x => x.tipo === 'obr');
+  const obr = comps.filter(x => x.tipo === 'obr');
   const eixos = Object.keys(EIXO).filter(k => k !== 'ac').map(k => {
-    const cs = obr.filter(x => x.eixo === k); const s = f => cs.reduce((a, x) => a + f(x), 0);
-    return {k, n:cs.length, ch:s(chOf), teo:s(x => num(x.teo)), prat:s(x => num(x.prat)), ext:s(x => num(x.ext))};
+    const cs = obr.filter(x => x.eixo === k);
+    return {k, n:cs.length, ch:cs.reduce((a, x) => a + chOf(x), 0)};
   }).filter(x => x.n);
-  const tEixo = '<div class="box"><h2>Obrigatórios por eixo</h2><div class="tbl-wrap"><table><thead><tr><th>Eixo</th><th class="r">Comp.</th><th class="r">CH</th><th class="r">Créd.</th></tr></thead><tbody>' +
-    eixos.map(x => '<tr><td>' + EIXO[x.k] + '</td><td class="r num">' + x.n + '</td><td class="r num">' + fmt(x.ch) + '</td><td class="r num">' + fmtCr(x.ch) + '</td></tr>').join('') +
-    '</tbody><tfoot><tr><td>Total</td><td class="r num">' + obr.length + '</td><td class="r num">' + fmt(R.obrCH) + '</td><td class="r num">' + fmtCr(R.obrCH) + '</td></tr></tfoot></table></div>' +
-    '<p class="foot">O eixo é uma classificação pedagógica. As UCE obrigatórias estão no eixo Extensão, mas sua carga também conta na categoria Complementares obrigatórios.</p></div>';
+  const tEixo = `
+    <div class="box">
+      <h2>Obrigatórios por eixo</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Eixo</th><th class="r">Comp.</th><th class="r">CH</th><th class="r">Créd.</th></tr></thead>
+        <tbody>${eixos.map(x => `<tr><td>${EIXO[x.k]}</td><td class="r num">${x.n}</td><td class="r num">${fmt(x.ch)}</td><td class="r num">${fmtCr(x.ch)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Total</td><td class="r num">${obr.length}</td><td class="r num">${fmt(R.obrCH)}</td><td class="r num">${fmtCr(R.obrCH)}</td></tr></tfoot>
+      </table></div>
+      <p class="foot">O eixo é uma classificação pedagógica. As UCE obrigatórias estão no eixo Extensão, mas sua carga também conta na categoria Complementares obrigatórios.</p>
+    </div>`;
 
   const teto = num(cfg.tetoSala) || 300, escala = Math.max(teto + 120, R.maiorPer, R.matMax);
-  const tPer = '<div class="box"><h2>Carga por período</h2><div class="bars">' + R.per.map(x =>
-    '<div class="bar"><span>' + x.p + 'º</span><span class="track" title="' + x.sala + ' h em sala e ' + x.orient + ' h de orientação"><i class="s" style="width:' + (x.sala / escala * 100) + '%"></i><i class="o" style="width:' + (x.orient / escala * 100) + '%"></i><span class="teto" style="left:' + (teto / escala * 100) + '%"></span></span><span class="num">' + x.sala + (x.orient ? ' + ' + x.orient : '') + ' h</span></div>').join('') +
-    '</div><p class="foot">Faixa cheia: horas em sala. Faixa hachurada: atividades de orientação, que não ocupam dia. Traço vermelho: teto de ' + teto + ' h em sala. Matrícula semestral de ' + fmt(R.matMin) + ' h a ' + fmt(R.matMax) + ' h.</p></div>';
+  const tPer = `
+    <div class="box">
+      <h2>Carga por período</h2>
+      <div class="bars">${R.per.map(x =>
+        `<div class="bar"><span>${x.p}º</span><span class="track" title="${x.sala} h em sala e ${x.orient} h de orientação"><i class="s" style="width:${x.sala / escala * 100}%"></i><i class="o" style="width:${x.orient / escala * 100}%"></i><span class="teto" style="left:${teto / escala * 100}%"></span></span><span class="num">${x.sala}${x.orient ? ' + ' + x.orient : ''} h</span></div>`
+      ).join('')}</div>
+      <p class="foot">Faixa cheia: horas em sala. Faixa hachurada: atividades de orientação, que não ocupam dia. Traço vermelho: teto de ${teto} h em sala. Matrícula semestral de ${fmt(R.matMin)} h a ${fmt(R.matMax)} h.</p>
+    </div>`;
 
   /* Como se monta a extensão ofertada: obrigatórios (todos cursam), optativos e flexíveis (à escolha), em ordem, com o acumulado.
      O acumulado é da oferta; o estudante integraliza no máximo o teto, e nas optativas aproveita no máximo a CH de optativas exigida. */
-  const comps = P().comps;
   const obrE = comps.filter(x => x.tipo === 'obr' && num(x.ext) > 0).sort((a, b) => (num(a.p) || 99) - (num(b.p) || 99));
   const aprE = comps.filter(x => x.tipo === 'ac' && x.extFixa && num(x.extTeto) > 0);
   const optE = comps.filter(x => x.tipo === 'opt' && num(x.ext) > 0).sort((a, b) => a.n.localeCompare(b.n, 'pt-BR'));
@@ -1176,44 +1259,77 @@ function renderTotais(){
   const ofertaTot = R.extMin + R.ofertaUCE + R.extFlex;
   const escM = Math.max(1, ofertaTot, R.tetoExt) * 1.05;
   let acc = 0, passouPiso = false, passouTeto = false;
-  const mini = v => '<span class="mini" title="Acumulado: ' + fmt(v) + ' h"><i style="width:' + (Math.min(v, escM) / escM * 100) + '%"></i><b style="left:' + (R.piso / escM * 100) + '%"></b><b class="t" style="left:' + (R.tetoExt / escM * 100) + '%"></b></span>';
-  const marca = () => { const m = []; if (!passouPiso && acc >= R.piso){ passouPiso = true; m.push('<span class="gst ok">alcança o piso</span>'); } if (!passouTeto && acc > R.tetoExt){ passouTeto = true; m.push('<span class="gst warn">passa do teto: excedente é só oferta</span>'); } return m.join(' '); };
-  const linhaE = (nome, sit, v, txtV) => { acc += v; return '<tr><td>' + esc(nome) + '</td><td>' + sit + '</td><td class="r num">' + (txtV || fmt(v)) + '</td><td class="r num">' + fmt(acc) + '</td><td>' + mini(acc) + ' ' + marca() + '</td></tr>'; };
-  const vazio = txt => '<tr><td class="muted">' + txt + '</td><td></td><td></td><td></td><td></td></tr>';
-  const grp = (t, sub) => '<tr class="grp"><td colspan="5">' + t + (sub ? ' <span class="muted" style="font-weight:400">· ' + sub + '</span>' : '') + '</td></tr>';
+  const mini = v => `<span class="mini" title="Acumulado: ${fmt(v)} h"><i style="width:${Math.min(v, escM) / escM * 100}%"></i><b style="left:${R.piso / escM * 100}%"></b><b class="t" style="left:${R.tetoExt / escM * 100}%"></b></span>`;
+  const marca = () => {
+    const m = [];
+    if (!passouPiso && acc >= R.piso){ passouPiso = true; m.push('<span class="gst ok">alcança o piso</span>'); }
+    if (!passouTeto && acc > R.tetoExt){ passouTeto = true; m.push('<span class="gst warn">passa do teto: excedente é só oferta</span>'); }
+    return m.join(' ');
+  };
+  const linhaE = (nome, sit, v, txtV) => { acc += v; return `<tr><td>${esc(nome)}</td><td>${sit}</td><td class="r num">${txtV || fmt(v)}</td><td class="r num">${fmt(acc)}</td><td>${mini(acc)} ${marca()}</td></tr>`; };
+  const vazio = txt => `<tr><td class="muted">${txt}</td><td></td><td></td><td></td><td></td></tr>`;
+  const grp = (t, sub) => `<tr class="grp"><td colspan="5">${t}${sub ? ` <span class="muted" style="font-weight:400">· ${sub}</span>` : ''}</td></tr>`;
   let corpo = grp('Parte fixa', 'todos cursam') +
     (obrE.length ? obrE.map(x => linhaE(x.n, 'obrigatório' + (+x.p > 0 ? ', ' + x.p + 'º período' : ''), num(x.ext))).join('') : vazio('Nenhum obrigatório com extensão.')) +
     aprE.map(x => linhaE(x.n, 'flexível, extensão obrigatória', Math.min(chOf(x), num(x.extTeto)))).join('');
-  corpo += grp('Optativos com extensão', 'oferta; o estudante escolhe, e contam no máximo ' + fmt(R.optExig) + ' h de optativas') +
+  corpo += grp('Optativos com extensão', `oferta; o estudante escolhe, e contam no máximo ${fmt(R.optExig)} h de optativas`) +
     (optE.length ? optE.map(x => linhaE(x.n, 'optativo, à escolha', num(x.ext))).join('') : vazio('Nenhum optativo com extensão cadastrado.'));
   corpo += grp('Flexíveis', 'à escolha; só parte da carga conta como extensão') +
-    (flxE.length ? flxE.map(x => num(x.extTeto) > 0 ? linhaE(x.n, 'flexível, à escolha (' + fmt(chOf(x)) + ' h no total)', Math.min(chOf(x), num(x.extTeto)), 'até ' + fmt(Math.min(chOf(x), num(x.extTeto)))) : vazio(esc(x.n) + ': não conta como extensão.')).join('') : vazio('Nenhum componente flexível.'));
+    (flxE.length ? flxE.map(x => {
+      const lim = Math.min(chOf(x), num(x.extTeto));
+      return num(x.extTeto) > 0 ? linhaE(x.n, `flexível, à escolha (${fmt(chOf(x))} h no total)`, lim, 'até ' + fmt(lim)) : vazio(esc(x.n) + ': não conta como extensão.');
+    }).join('') : vazio('Nenhum componente flexível.'));
   const maxEst = Math.min(R.tetoExt, R.extMax);
-  const tExt = '<div class="box" style="grid-column:1/-1"><h2>Creditação de extensão</h2><p class="foot" style="margin-top:-4px">Contada à parte: as horas abaixo já estão dentro das categorias do histórico e não se somam a elas.</p>' +
-    '<div class="tbl-wrap"><table><thead><tr><th class="r">Exigida (piso de 10%)</th><th class="r">Fixa na grade</th><th class="r">Pendente, à escolha do estudante</th><th class="r">Teto integralizável (15%)</th><th class="r">Oferta total</th></tr></thead><tbody>' +
-    '<tr><td class="r num"><b>' + fmt(R.piso) + '</b></td><td class="r num">' + fmt(R.extMin) + '</td><td class="r num">' + fmt(R.livre) + '</td><td class="r num">' + fmt(R.tetoExt) + '</td><td class="r num">' + fmt(ofertaTot) + '</td></tr></tbody></table></div>' +
-    '<h3>Como se monta a oferta de extensão</h3><div class="tbl-wrap"><table class="monta"><thead><tr><th>Componente</th><th>Situação</th><th class="r t-ext">CH de extensão</th><th class="r">Acumulado</th><th>Acumulado em relação ao piso (traço forte) e ao teto (traço suave)</th></tr></thead><tbody>' + corpo +
-    '</tbody><tfoot>' +
-    '<tr><td colspan="2">Oferta total de extensão</td><td class="r num">' + fmt(ofertaTot) + '</td><td colspan="2" class="muted">' + (ofertaTot > R.tetoExt ? fmt(ofertaTot - R.tetoExt) + ' h acima do teto: ficam como oferta; o estudante pode cursá-las, mas no histórico integralizam no máximo ' + fmt(R.tetoExt) + ' h.' : 'dentro do teto de ' + fmt(R.tetoExt) + ' h.') + '</td></tr>' +
-    '<tr><td colspan="2">Piso exigido de cada estudante</td><td class="r num">' + fmt(R.piso) + '</td><td colspan="2" class="muted">' + (R.livre ? fmt(R.extMin) + ' h fixas + ' + fmt(R.livre) + ' h escolhidas entre optativos e flexíveis. Só por optativos: ' + (R.caminhoOpt ? 'fecha' : 'não fecha') + '. Só pelos flexíveis: ' + (R.caminhoFlex ? 'fecha' : 'não fecha') + '.' : 'a parte fixa já alcança o piso.') + '</td></tr>' +
-    '<tr><td colspan="2">Máximo que um estudante integraliza</td><td class="r num">' + fmt(maxEst) + '</td><td colspan="2" class="muted">' + (R.extMax > R.tetoExt ? 'limitado pelo teto de 15%.' : 'soma da parte fixa, do que as optativas exigidas comportam e do bloco flexível.') + ' Extensão pendente impede a conclusão.</td></tr>' +
-    '</tfoot></table></div></div>';
+  const tExt = `
+    <div class="box" style="grid-column:1/-1">
+      <h2>Creditação de extensão</h2>
+      <p class="foot" style="margin-top:-4px">Contada à parte: as horas abaixo já estão dentro das categorias do histórico e não se somam a elas.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th class="r">Exigida (piso de 10%)</th><th class="r">Fixa na grade</th><th class="r">Pendente, à escolha do estudante</th><th class="r">Teto integralizável (15%)</th><th class="r">Oferta total</th></tr></thead>
+        <tbody><tr><td class="r num"><b>${fmt(R.piso)}</b></td><td class="r num">${fmt(R.extMin)}</td><td class="r num">${fmt(R.livre)}</td><td class="r num">${fmt(R.tetoExt)}</td><td class="r num">${fmt(ofertaTot)}</td></tr></tbody>
+      </table></div>
+      <h3>Como se monta a oferta de extensão</h3>
+      <div class="tbl-wrap"><table class="monta">
+        <thead><tr><th>Componente</th><th>Situação</th><th class="r t-ext">CH de extensão</th><th class="r">Acumulado</th><th>Acumulado em relação ao piso (traço forte) e ao teto (traço suave)</th></tr></thead>
+        <tbody>${corpo}</tbody>
+        <tfoot>
+          <tr><td colspan="2">Oferta total de extensão</td><td class="r num">${fmt(ofertaTot)}</td><td colspan="2" class="muted">${ofertaTot > R.tetoExt ? `${fmt(ofertaTot - R.tetoExt)} h acima do teto: ficam como oferta; o estudante pode cursá-las, mas no histórico integralizam no máximo ${fmt(R.tetoExt)} h.` : `dentro do teto de ${fmt(R.tetoExt)} h.`}</td></tr>
+          <tr><td colspan="2">Piso exigido de cada estudante</td><td class="r num">${fmt(R.piso)}</td><td colspan="2" class="muted">${R.livre ? `${fmt(R.extMin)} h fixas + ${fmt(R.livre)} h escolhidas entre optativos e flexíveis. Só por optativos: ${R.caminhoOpt ? 'fecha' : 'não fecha'}. Só pelos flexíveis: ${R.caminhoFlex ? 'fecha' : 'não fecha'}.` : 'a parte fixa já alcança o piso.'}</td></tr>
+          <tr><td colspan="2">Máximo que um estudante integraliza</td><td class="r num">${fmt(maxEst)}</td><td colspan="2" class="muted">${R.extMax > R.tetoExt ? 'limitado pelo teto de 15%.' : 'soma da parte fixa, do que as optativas exigidas comportam e do bloco flexível.'} Extensão pendente impede a conclusão.</td></tr>
+        </tfoot>
+      </table></div>
+    </div>`;
 
-  const tA13 = '<div class="box"><h2>Atividades complementares e prática jurídica</h2><div class="tbl-wrap"><table><thead><tr><th>Componente</th><th class="r">CH</th></tr></thead><tbody>' +
-    R.a13Itens.map(x => '<tr><td>' + esc(x.n) + '</td><td class="r num">' + chOf(x) + '</td></tr>').join('') +
-    '</tbody><tfoot><tr><td>Total, ' + fmtp(R.pA13) + ' da carga</td><td class="r num">' + fmt(R.a13) + '</td></tr></tfoot></table></div><p class="foot">Teto de 20%: ' + fmt(Math.round(R.total * 0.2)) + ' h.</p></div>';
+  const tA13 = `
+    <div class="box">
+      <h2>Atividades complementares e prática jurídica</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Componente</th><th class="r">CH</th></tr></thead>
+        <tbody>${R.a13Itens.map(x => `<tr><td>${esc(x.n)}</td><td class="r num">${chOf(x)}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Total, ${fmtp(R.pA13)} da carga</td><td class="r num">${fmt(R.a13)}</td></tr></tfoot>
+      </table></div>
+      <p class="foot">Teto de 20%: ${fmt(Math.round(R.total * 0.2))} h.</p>
+    </div>`;
 
-  const props = S.props.map(p => { const r = calc(p); return {p, r}; });
+  const props = S.props.map(p => ({p, r: p === P() ? R : calc(p)}));
   const linhas = [
     ['Carga total', x => fmt(x.r.total) + ' h'], ['Créditos', x => fmtCr(x.r.total)],
-    ['Extensão fixa', x => fmt(x.r.extMin) + ' h (' + fmtp(x.r.pExtMin) + ')'], ['Piso de extensão', x => fmt(x.r.piso) + ' h'],
-    ['Piso só por optativas', x => x.r.livre === 0 ? 'dispensa' : (x.r.caminhoOpt ? 'fecha' : 'não fecha')], ['Piso só pelo flexível', x => x.r.livre === 0 ? 'dispensa' : (x.r.caminhoFlex ? 'fecha' : 'não fecha')],
+    ['Extensão fixa', x => `${fmt(x.r.extMin)} h (${fmtp(x.r.pExtMin)})`], ['Piso de extensão', x => fmt(x.r.piso) + ' h'],
+    ['Piso só por optativas', x => x.r.livre === 0 ? 'dispensa' : (x.r.caminhoOpt ? 'fecha' : 'não fecha')],
+    ['Piso só pelo flexível', x => x.r.livre === 0 ? 'dispensa' : (x.r.caminhoFlex ? 'fecha' : 'não fecha')],
     ['Básicos profissionais', x => fmtp(x.r.pBas)], ['AC e prática jurídica', x => fmtp(x.r.pA13)],
     ['Duração mínima (cadeia)', x => x.r.A.ciclo ? 'ciclo' : x.r.A.max + ' per.'], ['Cadeia só de disciplinas', x => x.r.cadeiaDisc + ' per.'],
     ['Elos sem redundância', x => String(x.r.sensiveis.length)], ['Maior período em sala', x => Math.max(...x.r.per.map(y => y.sala)) + ' h']
   ];
-  const tCmp = props.length < 2 ? '<div class="box" style="grid-column:1/-1"><h2>Comparação entre propostas</h2><p class="muted">Para comparar alternativas, use Duplicar no cabeçalho e altere a cópia. A comparação aparece aqui quando houver mais de uma proposta.</p></div>' : '<div class="box" style="grid-column:1/-1"><h2>Comparação entre propostas</h2><div class="tbl-wrap"><table><thead><tr><th>Indicador</th>' + props.map(x => '<th class="r">' + esc(x.p.nome) + '</th>').join('') + '</tr></thead><tbody>' +
-    linhas.map(l => '<tr><td>' + l[0] + '</td>' + props.map(x => '<td class="r num">' + l[1](x) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div>';
+  const tCmp = props.length < 2
+    ? '<div class="box" style="grid-column:1/-1"><h2>Comparação entre propostas</h2><p class="muted">Para comparar alternativas, use Duplicar no cabeçalho e altere a cópia. A comparação aparece aqui quando houver mais de uma proposta.</p></div>'
+    : `<div class="box" style="grid-column:1/-1">
+        <h2>Comparação entre propostas</h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Indicador</th>${props.map(x => `<th class="r">${esc(x.p.nome)}</th>`).join('')}</tr></thead>
+          <tbody>${linhas.map(([rot, fn]) => `<tr><td>${rot}</td>${props.map(x => `<td class="r num">${fn(x)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>
+      </div>`;
 
   $('totais').innerHTML = tCat + tExt + tEixo + tPer + tA13 + tCmp;
 }
@@ -1225,120 +1341,165 @@ function renderTotais(){
 const EQUIV = {"linhas":[{"grupo":"A","comp2019":"Introdução ao Direito I","ch2019":60,"per2019":"1º","compNovo":"Introdução à Teoria do Direito I","chNovo":60,"perNovo":"1º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Mudança de nome."},{"grupo":"A","comp2019":"Ciência Política","ch2019":60,"per2019":"1º","compNovo":"Ciência Política e Teoria do Estado","chNovo":60,"perNovo":"1º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Mudança de nome. Conferir ementa."},{"grupo":"A","comp2019":"Sociologia Geral e Jurídica","ch2019":90,"per2019":"1º","compNovo":"Sociologia Geral e Jurídica","chNovo":60,"perNovo":"1º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Não","emDiscussao":false,"obs":"CH reduzida. A minuta da ata de 18/09 (não aprovada) registra a equivalência como aprovada; o nome (Sociologia Jurídica ou Sociologia Geral e Jurídica) está pendente."},{"grupo":"A","comp2019":"Economia Política","ch2019":30,"per2019":"1º","compNovo":"Economia Política","chNovo":60,"perNovo":"2º","codNovo":"NOVO","equivalencia":"Sem equivalência (CH menor em 2019)","inverso":"Sim","emDiscussao":false,"obs":"Faltam 30 h. Passa ao 2º período (proposta de 16/10)."},{"grupo":"A","comp2019":"Metodologia do Trabalho Científico","ch2019":30,"per2019":"1º","compNovo":"Metodologia do Trabalho Científico","chNovo":60,"perNovo":"1º","codNovo":"NOVO","equivalencia":"Sem equivalência (CH menor em 2019)","inverso":"Sim","emDiscussao":false,"obs":"Faltam 30 h."},{"grupo":"A","comp2019":"Introdução ao Direito II","ch2019":60,"per2019":"2º","compNovo":"Introdução à Teoria do Direito II","chNovo":60,"perNovo":"2º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Mudança de nome."},{"grupo":"A","comp2019":"Direito Constitucional I","ch2019":45,"per2019":"2º","compNovo":"Direito Constitucional I","chNovo":60,"perNovo":"2º","codNovo":"NOVO","equivalencia":"Sem equivalência (CH menor em 2019)","inverso":"Sim","emDiscussao":false,"obs":"Faltam 15 h."},{"grupo":"A","comp2019":"Filosofia Geral e Jurídica","ch2019":90,"per2019":"2º","compNovo":"Filosofia Geral e Jurídica","chNovo":60,"perNovo":"2º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Não","emDiscussao":false,"obs":"CH reduzida. A disciplina nova absorve o conteúdo de Hermenêutica Jurídica."},{"grupo":"A","comp2019":"Direitos Humanos","ch2019":60,"per2019":"2º","compNovo":"Direitos Humanos","chNovo":60,"perNovo":"2º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"História e Antropologia Jurídicas","ch2019":60,"per2019":"1º","compNovo":"História do Direito","chNovo":60,"perNovo":"1º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Mudança de nome. Fica no 1º período (proposta de 16/10). Conferir ementa."},{"grupo":"A","comp2019":"Direito Civil I","ch2019":60,"per2019":"3º","compNovo":"Direito Civil I (Parte Geral)","chNovo":60,"perNovo":"3º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Penal I","ch2019":60,"per2019":"3º","compNovo":"Direito Penal I","chNovo":60,"perNovo":"3º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Constitucional II","ch2019":45,"per2019":"3º","compNovo":"Direito Constitucional II","chNovo":60,"perNovo":"3º","codNovo":"NOVO","equivalencia":"Sem equivalência (CH menor em 2019)","inverso":"Sim","emDiscussao":false,"obs":"Faltam 15 h."},{"grupo":"A","comp2019":"Direito Civil II (Obrigações)","ch2019":60,"per2019":"4º","compNovo":"Direito Civil II (Obrigações)","chNovo":60,"perNovo":"4º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Penal II","ch2019":60,"per2019":"4º","compNovo":"Direito Penal II","chNovo":60,"perNovo":"4º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Constitucional III","ch2019":45,"per2019":"4º","compNovo":"Direito Constitucional III","chNovo":60,"perNovo":"4º","codNovo":"NOVO","equivalencia":"Sem equivalência (CH menor em 2019)","inverso":"Sim","emDiscussao":false,"obs":"Faltam 15 h."},{"grupo":"A","comp2019":"Direito Administrativo I","ch2019":60,"per2019":"4º","compNovo":"Direito Administrativo I","chNovo":60,"perNovo":"4º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Civil III (Contratos)","ch2019":60,"per2019":"5º","compNovo":"Direito Civil III (Contratos)","chNovo":60,"perNovo":"5º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Penal III","ch2019":60,"per2019":"5º","compNovo":"Direito Penal III","chNovo":60,"perNovo":"5º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Teoria Geral do Processo","ch2019":60,"per2019":"5º","compNovo":"Teoria Geral do Processo e Acesso à Justiça","chNovo":60,"perNovo":"5º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Mudança de nome. Conferir ementa."},{"grupo":"A","comp2019":"Direito Administrativo II","ch2019":60,"per2019":"5º","compNovo":"Direito Administrativo II","chNovo":60,"perNovo":"5º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Empresarial I","ch2019":60,"per2019":"3º","compNovo":"Direito Empresarial I","chNovo":60,"perNovo":"8º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":true,"obs":"Muda de período. Em discussão: a posição na grade."},{"grupo":"A","comp2019":"Direito Civil V (Reais)","ch2019":60,"per2019":"7º","compNovo":"Direito Civil IV (Direitos Reais)","chNovo":60,"perNovo":"6º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Muda a numeração: o Civil IV de 2019 é Responsabilidade Civil. Cuidado no cadastro."},{"grupo":"A","comp2019":"Direito Processual Civil I","ch2019":60,"per2019":"6º","compNovo":"Direito Processual Civil I","chNovo":60,"perNovo":"6º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Processual Penal I","ch2019":60,"per2019":"6º","compNovo":"Direito Processual Penal I","chNovo":60,"perNovo":"6º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Mediação e Arbitragem","ch2019":60,"per2019":"9º","compNovo":"Mediação e Arbitragem","chNovo":60,"perNovo":"6º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Muda de período."},{"grupo":"A","comp2019":"Direito do Trabalho I","ch2019":60,"per2019":"4º","compNovo":"Direito do Trabalho I","chNovo":60,"perNovo":"6º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Muda de período."},{"grupo":"A","comp2019":"Direito Civil VI (Família)","ch2019":60,"per2019":"8º","compNovo":"Direito Civil V (Família)","chNovo":60,"perNovo":"7º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Muda a numeração."},{"grupo":"A","comp2019":"Direito Processual Civil II","ch2019":60,"per2019":"7º","compNovo":"Direito Processual Civil II","chNovo":60,"perNovo":"7º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Processual Penal II","ch2019":60,"per2019":"7º","compNovo":"Direito Processual Penal II","chNovo":60,"perNovo":"7º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito do Trabalho II","ch2019":60,"per2019":"5º","compNovo":"Direito do Trabalho II","chNovo":60,"perNovo":"7º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Muda de período."},{"grupo":"A","comp2019":"Prática Jurídica IV (Solução de Conflitos)","ch2019":75,"per2019":"10º","compNovo":"Laboratório de Prática Jurídica I — Métodos Adequados","chNovo":60,"perNovo":"7º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Não","emDiscussao":false,"obs":"CH reduzida. Passa de disciplina a atividade de orientação coletiva. Pareado pelo tema; ver regra das práticas na nota abaixo."},{"grupo":"A","comp2019":"Direito Civil VII (Sucessões)","ch2019":60,"per2019":"9º","compNovo":"Direito Civil VI (Sucessões)","chNovo":60,"perNovo":"8º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Muda a numeração."},{"grupo":"A","comp2019":"Direito Processual Civil III","ch2019":60,"per2019":"8º","compNovo":"Direito Processual Civil III","chNovo":60,"perNovo":"8º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Direito Processual do Trabalho I","ch2019":60,"per2019":"8º","compNovo":"Direito Processual do Trabalho I","chNovo":60,"perNovo":"8º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Prática Jurídica I (Cível)","ch2019":75,"per2019":"7º","compNovo":"Laboratório de Prática Jurídica II — Processo Coletivo","chNovo":60,"perNovo":"8º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Não","emDiscussao":true,"obs":"CH reduzida. Nenhuma prática de 2019 trata de processo coletivo; a equivalência depende da conferência do conteúdo e pode não se sustentar."},{"grupo":"A","comp2019":"Pesquisa Aplicada ao Direito","ch2019":30,"per2019":"6º","compNovo":"Pesquisa Aplicada ao Direito","chNovo":30,"perNovo":"8º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Passa a atividade de orientação coletiva."},{"grupo":"A","comp2019":"Direito Tributário e Fiscal I","ch2019":60,"per2019":"7º","compNovo":"Direito Tributário e Financeiro I","chNovo":60,"perNovo":"9º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Mudança de nome; a disciplina nova inclui matéria financeira. Conferir ementa."},{"grupo":"A","comp2019":"Direito Ambiental","ch2019":60,"per2019":"9º","compNovo":"Direito Ambiental","chNovo":60,"perNovo":"9º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":""},{"grupo":"A","comp2019":"Psicologia Jurídica","ch2019":60,"per2019":"2º","compNovo":"Psicologia Jurídica","chNovo":60,"perNovo":"9º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":true,"obs":"Muda de período. Em discussão: o período de Psicologia Jurídica."},{"grupo":"A","comp2019":"Prática Jurídica II (Penal)","ch2019":75,"per2019":"8º","compNovo":"Laboratório de Prática Jurídica III — tema livre","chNovo":60,"perNovo":"9º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Não","emDiscussao":false,"obs":"CH reduzida. Ver regra das práticas."},{"grupo":"A","comp2019":"Direito Internacional Público","ch2019":60,"per2019":"6º","compNovo":"Direito Internacional Público","chNovo":60,"perNovo":"10º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Muda de período."},{"grupo":"A","comp2019":"Ética Geral e Profissional","ch2019":30,"per2019":"5º","compNovo":"Ética Profissional","chNovo":60,"perNovo":"10º","codNovo":"NOVO","equivalencia":"Sem equivalência (CH menor em 2019)","inverso":"Sim","emDiscussao":false,"obs":"Faltam 30 h. Mudança de nome. Conferir ementa."},{"grupo":"A","comp2019":"Prática Jurídica III (Trabalhista)","ch2019":75,"per2019":"9º","compNovo":"Laboratório de Prática Jurídica IV — práticas, tema livre","chNovo":60,"perNovo":"10º","codNovo":"NOVO","equivalencia":"Plena","inverso":"Não","emDiscussao":false,"obs":"CH reduzida. Ver regra das práticas."},{"grupo":"A","comp2019":"Trabalho de Conclusão de Curso","ch2019":30,"per2019":"10º","compNovo":"Trabalho de Curso","chNovo":60,"perNovo":"10º","codNovo":"NOVO","equivalencia":"Sem equivalência (CH menor em 2019)","inverso":"Sim","emDiscussao":false,"obs":"Faltam 30 h. Passa a atividade de orientação individual."},{"grupo":"B","comp2019":"Direito do Consumidor","ch2019":60,"per2019":"optativa","compNovo":"Direito do Consumidor","chNovo":60,"perNovo":"7º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Optativa em 2019, obrigatória no novo."},{"grupo":"B","comp2019":"Direito da Criança e do Adolescente","ch2019":60,"per2019":"optativa","compNovo":"Direito da Criança e do Adolescente","chNovo":60,"perNovo":"9º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Optativa em 2019, obrigatória no novo."},{"grupo":"B","comp2019":"Direito da Seguridade Social","ch2019":60,"per2019":"optativa","compNovo":"Direito da Seguridade Social","chNovo":60,"perNovo":"10º","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Optativa em 2019, obrigatória no novo. Pré-requisito novo (Criança e Adolescente) ainda a validar."},{"grupo":"C","compNovo":"Direito e Relações Raciais","chNovo":60,"perNovo":"3º","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Componente novo."},{"grupo":"C","compNovo":"UCE-OB I — Metodologias e Práticas Extensionistas","chNovo":60,"perNovo":"3º","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Componente novo, de extensão."},{"grupo":"C","compNovo":"UCE-OB II — Assessoria Jurídica Popular e Extensão","chNovo":60,"perNovo":"4º","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Componente novo, de extensão."},{"grupo":"C","compNovo":"UCE-OB III — Direitos e Movimentos Sociais","chNovo":60,"perNovo":"5º","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Componente novo, de extensão. Passa ao 5º, logo após a UCE-OB II, para as três ficarem em sequência (proposta de 16/10). Em discussão: a forma de integralização da extensão."},{"grupo":"C","compNovo":"Criminologia","chNovo":60,"perNovo":"10º","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Em discussão: obrigatório no 10º período, no lugar de Medicina Legal. Pré-requisito: Direito Penal III."},{"grupo":"C","compNovo":"Serviço de Assistência e Assessoria Jurídica I","chNovo":60,"perNovo":"5º","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Componente novo, de prática jurídica (orientação coletiva). Proposta de 16/10: passa de 45 h a 60 h."},{"grupo":"C","compNovo":"Serviço de Assistência e Assessoria Jurídica II","chNovo":60,"perNovo":"6º","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Componente novo, de prática jurídica (orientação coletiva). Proposta de 16/10: passa de 45 h a 60 h."},{"grupo":"D","comp2019":"Direito Civil IV (Resp. Civil)","ch2019":60,"per2019":"6º","compNovo":"Direito Civil VII (Responsabilidade Civil) — optativa","chNovo":60,"perNovo":"—","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":false,"obs":"Volta como optativa. Equivalência avaliada componente a componente."},{"grupo":"D","comp2019":"Direito Empresarial II","ch2019":60,"per2019":"4º","compNovo":"Direito Empresarial II — optativa","chNovo":60,"perNovo":"—","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":true,"obs":"Previsto como optativa; elenco de optativas ainda a refazer."},{"grupo":"D","comp2019":"Direito Econômico","ch2019":60,"per2019":"7º","compNovo":"Direito Econômico — optativa","chNovo":60,"perNovo":"—","codNovo":"mantém","equivalencia":"Plena","inverso":"Sim","emDiscussao":true,"obs":"Previsto como optativa; elenco de optativas ainda a refazer."},{"grupo":"D","comp2019":"Hermenêutica Jurídica","ch2019":60,"per2019":"(a conferir)","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Conteúdo absorvido por Filosofia Geral e Jurídica. Não aparece na lista da Portaria PRG 20/2019 usada no simulador; conferir no SIGAA."},{"grupo":"D","comp2019":"Direito Processual Coletivo","ch2019":60,"per2019":"10º","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Conteúdo absorvido pelo Laboratório de Prática Jurídica II, que é prática; não gera equivalência direta."},{"grupo":"D","comp2019":"Ciência das Finanças e Direito Financeiro","ch2019":60,"per2019":"5º","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Matéria financeira passa a Direito Tributário e Financeiro I."},{"grupo":"D","comp2019":"Direito Penal IV","ch2019":60,"per2019":"6º","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Em discussão: pode corresponder a Leis Penais Especiais (optativa) ou a Criminologia, conforme a ementa de 2019. Se não corresponder, oferta residual."},{"grupo":"D","comp2019":"Direito Tributário e Fiscal II","ch2019":60,"per2019":"8º","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Oferta residual ou optativa."},{"grupo":"D","comp2019":"Direito Processual do Trabalho II","ch2019":60,"per2019":"9º","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Oferta residual ou optativa."},{"grupo":"D","comp2019":"Direito Agrário","ch2019":60,"per2019":"8º","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Oferta residual ou optativa."},{"grupo":"D","comp2019":"Direito dos Grupos Socialmente Vulneráveis","ch2019":60,"per2019":"3º","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Oferta residual ou optativa."},{"grupo":"D","comp2019":"Direito da Integração Econômica","ch2019":60,"per2019":"(a conferir)","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Oferta residual ou optativa. Não aparece na lista da Portaria PRG 20/2019; conferir no SIGAA."},{"grupo":"D","comp2019":"Direitos Humanos do Trabalhador","ch2019":60,"per2019":"(a conferir)","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Oferta residual ou optativa. Não aparece na lista da Portaria PRG 20/2019; conferir no SIGAA."},{"grupo":"E","comp2019":"Medicina Legal (optativa)","ch2019":60,"per2019":"optativa","compNovo":"Medicina Legal","chNovo":60,"perNovo":"—","codNovo":"NOVO","equivalencia":"Plena","inverso":"Sim","emDiscussao":true,"obs":"A decidir: passa a optativa (posição do Clovis) ou segue obrigatória (grade de 19/09, 10º). Equivalência plena nos dois casos."},{"grupo":"E","compNovo":"Leis Penais Especiais (optativa)","chNovo":60,"perNovo":"—","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"Em discussão: optativa nova, com o mesmo pré-requisito de Direito Penal de Criminologia (Direito Penal III)."},{"grupo":"E","comp2019":"(a verificar no SIGAA)","compNovo":"Libras (ofertada pelo DLS)","chNovo":60,"perNovo":"—","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"A decidir: optativa nova, 60 h provisórias. Se houver Libras no elenco de 2019, a equivalência depende da CH."},{"grupo":"E","compNovo":"Assessoria Jurídica Popular e Extensão Popular (UCE optativa)","chNovo":60,"perNovo":"—","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Optativa de extensão nova."},{"grupo":"E","compNovo":"Práticas de Extensão e Sistema de Justiça (UCE optativa)","chNovo":60,"perNovo":"—","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":false,"obs":"Optativa de extensão nova."},{"grupo":"E","compNovo":"UCE optativas a criar (duas)","chNovo":60,"perNovo":"—","codNovo":"NOVO","equivalencia":"Sem correspondente","inverso":"—","emDiscussao":true,"obs":"A decidir: elenco de cerca de quatro UCE optativas."}],"grupos":{"A":"Obrigatórios do novo currículo com correspondente obrigatório em 2019","B":"Obrigatórios do novo currículo que eram optativos em 2019","C":"Obrigatórios do novo currículo sem correspondente em 2019","D":"Obrigatórios de 2019 que saem do núcleo obrigatório","E":"Optativos"}};
 function renderEquiv(){
   const rotulo = x => {
-    if (x.equivalencia === 'Plena') return x.ch2019 >= x.chNovo ? '<span class="gst ok">Equivalente</span>' : '<span class="gst bad">Sem equivalência (faltam ' + (x.chNovo - x.ch2019) + ' h)</span>';
-    if (/^Sem equivalência/.test(x.equivalencia)) return '<span class="gst bad">Sem equivalência (faltam ' + (x.chNovo - x.ch2019) + ' h)</span>';
+    if (x.equivalencia === 'Plena') return x.ch2019 >= x.chNovo ? '<span class="gst ok">Equivalente</span>' : `<span class="gst bad">Sem equivalência (faltam ${x.chNovo - x.ch2019} h)</span>`;
+    if (/^Sem equivalência/.test(x.equivalencia)) return `<span class="gst bad">Sem equivalência (faltam ${x.chNovo - x.ch2019} h)</span>`;
     return esc(x.equivalencia);
   };
   const n = {ok:0, sem:0}; let i = 0;
-  const corpo = Object.entries(EQUIV.grupos).map(([g, nome]) => '<tr class="grp"><td colspan="12">' + g + '. ' + esc(nome) + '</td></tr>' +
+  const corpo = Object.entries(EQUIV.grupos).map(([g, nome]) =>
+    `<tr class="grp"><td colspan="12">${g}. ${esc(nome)}</td></tr>` +
     (g === 'E' ? '<tr><td></td><td colspan="11" class="muted">Flexíveis: não há equivalência. Componentes flexíveis não têm ementa; são a forma de o currículo registrar as horas de atividades complementares.</td></tr>' : '') +
     EQUIV.linhas.filter(x => x.grupo === g).map(x => {
-      const r = rotulo(x); if (/gst ok/.test(r)) n.ok++; if (/gst bad/.test(r)) n.sem++;
-      return '<tr><td class="num">' + (++i) + '</td><td></td><td>' + esc(x.comp2019 || '—') + '</td><td class="r num">' + (x.ch2019 || '') + '</td><td>' + esc(x.per2019 || '') + '</td><td>' + esc(x.compNovo || '—') + '</td><td class="r num">' + (x.chNovo || '') + '</td><td>' + esc(x.perNovo || '') + '</td><td>' + esc(x.codNovo || '') + '</td><td>' + r + '</td><td>' + esc(x.inverso || '') + '</td><td>' + esc(x.obs) + (x.emDiscussao ? ' <span class="adec">em discussão</span>' : '') + '</td></tr>';
-    }).join('')).join('');
-  $('equiv').innerHTML = '<div class="box"><h2>Equivalências entre o currículo de 2019 e a proposta</h2>' +
-    '<div class="fixa" role="note"><b>Tabela fixa.</b> Ela registra o estudo de equivalências de 16.10.2026 e não muda quando você altera a grade, a tabela de componentes ou a proposta selecionada. Períodos, cargas e equivalências mostrados aqui são os do estudo; para atualizá-los, é preciso uma nova versão do estudo.</div>' +
-    '<p class="foot">Documento de trabalho, não é a versão final. ' + n.ok + ' linhas equivalentes e ' + n.sem + ' sem equivalência pela carga.</p>' +
-    '<div class="tbl-wrap"><table class="equiv"><thead><tr><th>Nº</th><th>Código 2019</th><th>Componente 2019</th><th class="r">CH</th><th>Per.</th><th>Componente novo</th><th class="r">CH</th><th>Per.</th><th>Código novo</th><th>Equivalência</th><th>Inverso</th><th>Observações</th></tr></thead><tbody>' + corpo + '</tbody></table></div>' +
-    '<h3>Regras do estudo</h3><ol class="regras">' +
-    '<li>Sentido: cada linha vale do currículo de 2019 para o novo, e a equivalência é sempre componente a componente: conteúdo equivalente e carga de 2019 igual ou maior que a nova (RGG, art. 35). A coluna Inverso serve à oferta residual: onde diz Sim, a turma do componente novo pode receber quem continua no currículo de 2019.</li>' +
-    '<li>Carga ampliada: sete componentes não têm equivalência porque a carga de 2019 é menor (Constitucional I, II e III, de 45 h para 60 h; Economia Política, Metodologia e Ética, de 30 h para 60 h; TCC, de 30 h para 60 h). Quem migrar cursa o componente novo. No sentido inverso a regra se cumpre.</li>' +
-    '<li>Práticas jurídicas: cada Prática de 2019 (75 h) é avaliada contra um Laboratório (60 h), conforme o pareamento da tabela; a equivalência depende da conferência do conteúdo de cada par. Os Serviços I e II não têm correspondente.</li>' +
-    '<li>Optativas: avaliadas componente a componente, pela mesma regra. Não há equivalência entre blocos de horas optativas. O rol de optativas que passam do currículo antigo para o novo ainda não está definido, por isso a tabela só traz as optativas já previstas. O mesmo vale para os obrigatórios de 2019 do grupo D: só aproveitam se corresponderem a uma optativa determinada do novo elenco. Para quem ficar no currículo de 2019, os sem correspondente dependem de oferta residual.</li>' +
-    '<li>Migração facultativa: sete obrigatórios novos (420 h) não têm correspondente e outros sete não têm equivalência.</li>' +
-    '<li>A equivalência não transfere carga de extensão.</li></ol>' +
-    '<p class="foot">Pendências: códigos SIGAA de 2019 e períodos (coluna em branco, para preenchimento); conferir no SIGAA Hermenêutica, Integração Econômica, Direitos Humanos do Trabalhador e Libras; conferir as ementas marcadas.</p></div>';
+      const r = rotulo(x);
+      if (/gst ok/.test(r)) n.ok++;
+      if (/gst bad/.test(r)) n.sem++;
+      return `<tr><td class="num">${++i}</td><td></td><td>${esc(x.comp2019 || '—')}</td><td class="r num">${x.ch2019 || ''}</td><td>${esc(x.per2019 || '')}</td><td>${esc(x.compNovo || '—')}</td><td class="r num">${x.chNovo || ''}</td><td>${esc(x.perNovo || '')}</td><td>${esc(x.codNovo || '')}</td><td>${r}</td><td>${esc(x.inverso || '')}</td><td>${esc(x.obs)}${x.emDiscussao ? ' <span class="adec">em discussão</span>' : ''}</td></tr>`;
+    }).join('')
+  ).join('');
+  $('equiv').innerHTML = `
+    <div class="box">
+      <h2>Equivalências entre o currículo de 2019 e a proposta</h2>
+      <div class="fixa" role="note"><b>Tabela fixa.</b> Ela registra o estudo de equivalências de 16.10.2026 e não muda quando você altera a grade, a tabela de componentes ou a proposta selecionada. Períodos, cargas e equivalências mostrados aqui são os do estudo; para atualizá-los, é preciso uma nova versão do estudo.</div>
+      <p class="foot">Documento de trabalho, não é a versão final. ${n.ok} linhas equivalentes e ${n.sem} sem equivalência pela carga.</p>
+      <div class="tbl-wrap"><table class="equiv">
+        <thead><tr><th>Nº</th><th>Código 2019</th><th>Componente 2019</th><th class="r">CH</th><th>Per.</th><th>Componente novo</th><th class="r">CH</th><th>Per.</th><th>Código novo</th><th>Equivalência</th><th>Inverso</th><th>Observações</th></tr></thead>
+        <tbody>${corpo}</tbody>
+      </table></div>
+      <h3>Regras do estudo</h3>
+      <ol class="regras">
+        <li>Sentido: cada linha vale do currículo de 2019 para o novo, e a equivalência é sempre componente a componente: conteúdo equivalente e carga de 2019 igual ou maior que a nova (RGG, art. 35). A coluna Inverso serve à oferta residual: onde diz Sim, a turma do componente novo pode receber quem continua no currículo de 2019.</li>
+        <li>Carga ampliada: sete componentes não têm equivalência porque a carga de 2019 é menor (Constitucional I, II e III, de 45 h para 60 h; Economia Política, Metodologia e Ética, de 30 h para 60 h; TCC, de 30 h para 60 h). Quem migrar cursa o componente novo. No sentido inverso a regra se cumpre.</li>
+        <li>Práticas jurídicas: cada Prática de 2019 (75 h) é avaliada contra um Laboratório (60 h), conforme o pareamento da tabela; a equivalência depende da conferência do conteúdo de cada par. Os Serviços I e II não têm correspondente.</li>
+        <li>Optativas: avaliadas componente a componente, pela mesma regra. Não há equivalência entre blocos de horas optativas. O rol de optativas que passam do currículo antigo para o novo ainda não está definido, por isso a tabela só traz as optativas já previstas. O mesmo vale para os obrigatórios de 2019 do grupo D: só aproveitam se corresponderem a uma optativa determinada do novo elenco. Para quem ficar no currículo de 2019, os sem correspondente dependem de oferta residual.</li>
+        <li>Migração facultativa: sete obrigatórios novos (420 h) não têm correspondente e outros sete não têm equivalência.</li>
+        <li>A equivalência não transfere carga de extensão.</li>
+      </ol>
+      <p class="foot">Pendências: códigos SIGAA de 2019 e períodos (coluna em branco, para preenchimento); conferir no SIGAA Hermenêutica, Integração Econômica, Direitos Humanos do Trabalhador e Libras; conferir as ementas marcadas.</p>
+    </div>`;
 }
 
 /* ---------- gráficos ---------- */
 /* Barras em HTML: cada linha é uma faixa sobre um eixo comum; títulos (title) servem de dica ao passar o mouse. */
 function gTrack(segs, escala, marcas){
   const px = v => (v / escala * 100) + '%';
-  const partes = segs.filter(sg => sg.v > 0).map(sg => '<i style="width:' + px(sg.v) + ';background:' + sg.cor + '" class="' + (sg.cls || '') + '" title="' + esc(sg.t) + '"></i>').join('');
-  return '<div class="gtrack"><span class="gbase"></span><span class="gseg" style="left:0;right:0">' + partes + '</span>' +
-    (marcas || []).map(m => '<span class="gmark' + (m.leve ? ' leve' : '') + '" style="left:calc(' + px(m.v) + ' - 1px)" title="' + esc(m.t) + '"></span>').join('') + '</div>';
+  const partes = segs.filter(sg => sg.v > 0).map(sg => `<i style="width:${px(sg.v)};background:${sg.cor}" class="${sg.cls || ''}" title="${esc(sg.t)}"></i>`).join('');
+  return `<div class="gtrack"><span class="gbase"></span><span class="gseg" style="left:0;right:0">${partes}</span>` +
+    (marcas || []).map(m => `<span class="gmark${m.leve ? ' leve' : ''}" style="left:calc(${px(m.v)} - 1px)" title="${esc(m.t)}"></span>`).join('') + '</div>';
 }
 function gEixo(escala, marcas){
   /* rótulos junto às bordas alinham para dentro, para não vazar da caixa */
   const al = f => f < .08 ? 'translateX(0)' : f > .8 ? 'translateX(-100%)' : 'translateX(-50%)';
-  return '<div class="grow"><span></span><div class="gaxis">' + marcas.map(m => '<span style="left:' + (m.v / escala * 100) + '%;transform:' + al(m.v / escala) + '">' + esc(m.t) + '</span>').join('') + '</div><span></span></div>';
+  return `<div class="grow"><span></span><div class="gaxis">${marcas.map(m => `<span style="left:${m.v / escala * 100}%;transform:${al(m.v / escala)}">${esc(m.t)}</span>`).join('')}</div><span></span></div>`;
 }
 /* faixa com segmentos em posição absoluta: usada para a extensão sobreposta às categorias */
 function gTrackAbs(segs, escala, marcas){
   const px = v => (v / escala * 100) + '%';
-  return '<div class="gtrack"><span class="gbase"></span>' + segs.filter(sg => sg.v > 0).map(sg => '<i class="gabs ini fim ' + (sg.cls || '') + '" style="left:' + px(sg.x) + ';width:' + px(sg.v) + ';background:' + (sg.cor || 'transparent') + '" title="' + esc(sg.t) + '"></i>').join('') +
-    (marcas || []).map(m => '<span class="gmark' + (m.leve ? ' leve' : '') + '" style="left:calc(' + px(m.v) + ' - 1px)" title="' + esc(m.t) + '"></span>').join('') + '</div>';
+  return `<div class="gtrack"><span class="gbase"></span>` +
+    segs.filter(sg => sg.v > 0).map(sg => `<i class="gabs ini fim ${sg.cls || ''}" style="left:${px(sg.x)};width:${px(sg.v)};background:${sg.cor || 'transparent'}" title="${esc(sg.t)}"></i>`).join('') +
+    (marcas || []).map(m => `<span class="gmark${m.leve ? ' leve' : ''}" style="left:calc(${px(m.v)} - 1px)" title="${esc(m.t)}"></span>`).join('') + '</div>';
 }
 /* posição da extensão sob cada categoria primária */
 function extSobreposta(R, comps, H){
   const E = extPorCat(R, comps), out = []; let x = 0;
   H.forEach(c => {
-    if (E[c.k]) out.push({x, v:E[c.k], cor:'var(--s3)', t:'Extensão fixa em ' + c.nome + ': ' + fmt(E[c.k]) + ' h'});
+    if (E[c.k]) out.push({x, v:E[c.k], cor:'var(--s3)', t:`Extensão fixa em ${c.nome}: ${fmt(E[c.k])} h`});
     if (c.k === 'opt' && R.livre){
       const ini = x + (E.opt || 0);
-      out.push({x:ini, v:R.livre, cls:'hext', t:'Extensão pendente, a cumprir em optativas ou flexíveis: ' + fmt(R.livre) + ' h'});
+      out.push({x:ini, v:R.livre, cls:'hext', t:`Extensão pendente, a cumprir em optativas ou flexíveis: ${fmt(R.livre)} h`});
     }
     x += c.ch;
   });
   return out;
 }
-function gLeg(itens){ return '<div class="gleg">' + itens.map(([cor, t, cls]) => '<span><i style="background:' + cor + '" class="' + (cls || '') + '"></i>' + esc(t) + '</span>').join('') + '</div>'; }
-function stTxt(st){ return '<span class="gst ' + st + '">' + ({ok:'cumpre', warn:'atenção', bad:'não cumpre', disc:'em discussão'})[st] + '</span>'; }
+function gLeg(itens){ return `<div class="gleg">${itens.map(([cor, t, cls]) => `<span><i style="background:${cor}" class="${cls || ''}"></i>${esc(t)}</span>`).join('')}</div>`; }
+function stTxt(st){ return `<span class="gst ${st}">${({ok:'cumpre', warn:'atenção', bad:'não cumpre', disc:'em discussão'})[st]}</span>`; }
 
 function renderGraficos(){
   const st = t => (V.find(v => v.titulo === t) || {status:'ok'}).status;
+  const cargaMin = num(P().cfg.cargaMin);
   /* 1. composição da carga total, com a extensão sobreposta */
-  const H = catHist(R, P().comps);
-  const escT = Math.max(1, R.total, num(P().cfg.cargaMin)) * 1.04;
-  const g1 = '<div class="box gbox"><h2>Composição da carga total</h2><p class="lead">' + fmt(R.total) + ' h nas categorias do histórico, para um mínimo de ' + fmt(num(P().cfg.cargaMin)) + ' h. ' + stTxt(st('Carga horária total')) + ' A faixa de baixo mostra onde está a extensão, que se sobrepõe às categorias e não se soma a elas.</p>' +
-    gLeg(H.map(c => [c.cor, c.nome + ': ' + fmt(c.ch) + ' h'])) +
-    '<div class="grow"><span class="rot">Categorias</span>' + gTrack(H.map(c => ({v:c.ch, cor:c.cor, t:c.nome + ': ' + fmt(c.ch) + ' h'})), escT, [{v:num(P().cfg.cargaMin), t:'Mínimo: ' + fmt(num(P().cfg.cargaMin)) + ' h'}]) + '<span class="val">' + fmt(R.total) + ' h</span></div>' +
-    '<div class="grow"><span class="rot">Extensão (sobreposta)</span>' + gTrackAbs(extSobreposta(R, P().comps, H), escT) + '<span class="val">' + fmt(R.extMin + R.livre) + ' h</span></div>' +
-    gEixo(escT, [{v:0, t:'0'}, {v:num(P().cfg.cargaMin), t:'mín. ' + fmt(num(P().cfg.cargaMin))}]) +
-    gLeg([['var(--s3)', 'Extensão fixa'], ['var(--s3)', 'Extensão pendente, à escolha', 'hext']]) + '</div>';
+  const H = catHist(R);
+  const escT = Math.max(1, R.total, cargaMin) * 1.04;
+  const g1 = `
+    <div class="box gbox">
+      <h2>Composição da carga total</h2>
+      <p class="lead">${fmt(R.total)} h nas categorias do histórico, para um mínimo de ${fmt(cargaMin)} h. ${stTxt(st('Carga horária total'))} A faixa de baixo mostra onde está a extensão, que se sobrepõe às categorias e não se soma a elas.</p>
+      ${gLeg(H.map(c => [c.cor, `${c.nome}: ${fmt(c.ch)} h`]))}
+      <div class="grow"><span class="rot">Categorias</span>${gTrack(H.map(c => ({v:c.ch, cor:c.cor, t:`${c.nome}: ${fmt(c.ch)} h`})), escT, [{v:cargaMin, t:`Mínimo: ${fmt(cargaMin)} h`}])}<span class="val">${fmt(R.total)} h</span></div>
+      <div class="grow"><span class="rot">Extensão (sobreposta)</span>${gTrackAbs(extSobreposta(R, P().comps, H), escT)}<span class="val">${fmt(R.extMin + R.livre)} h</span></div>
+      ${gEixo(escT, [{v:0, t:'0'}, {v:cargaMin, t:'mín. ' + fmt(cargaMin)}])}
+      ${gLeg([['var(--s3)', 'Extensão fixa'], ['var(--s3)', 'Extensão pendente, à escolha', 'hext']])}
+    </div>`;
 
   /* 2. extensão: parte fixa, caminhos, piso e teto */
   const escE = Math.max(1, R.tetoExt, R.extMax, R.extMin + R.ofertaUCE + R.extFlex) * 1.08;
-  const fixa = {v:R.extMin, cor:'var(--s3)', t:'Parte fixa: ' + fmt(R.extMin) + ' h'};
-  const opt = {v:R.optExtLivre, cor:'var(--s2)', t:'Optativas com extensão: até ' + fmt(R.optExtLivre) + ' h'};
-  const flx = {v:R.extFlex, cor:'var(--s5)', t:'Bloco flexível: até ' + fmt(R.extFlex) + ' h'};
-  const marcas = [{v:R.piso, t:'Piso: ' + fmt(R.piso) + ' h (10%)'}, {v:R.tetoExt, t:'Teto no histórico: ' + fmt(R.tetoExt) + ' h (15%)', leve:true}];
-  const linha = (rot, segs, ok, livreZero) => '<div class="grow"><span class="rot">' + rot + '</span>' + gTrack(segs, escE, marcas) + '<span class="val">' + fmt(segs.reduce((a, x) => a + x.v, 0)) + ' h' + (segs.reduce((a, x) => a + x.v, 0) > R.tetoExt ? ' <span class="muted">(integraliza ' + fmt(R.tetoExt) + ')</span>' : '') + (livreZero ? '' : ' <span class="gst ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'fecha' : 'não fecha') + '</span>') + '</span></div>';
-  const g2 = '<div class="box gbox"><h2>Extensão: caminhos até o piso</h2><p class="lead">Parte fixa de ' + fmt(R.extMin) + ' h; piso de ' + fmt(R.piso) + ' h para cada estudante; teto de ' + fmt(R.tetoExt) + ' h no histórico. ' +
-    (R.livre ? 'A parte livre, de ' + fmt(R.livre) + ' h, ' + (R.caminhoOpt && R.caminhoFlex ? 'fecha por qualquer dos dois caminhos.' : R.caminhoOpt ? 'só fecha pelas optativas.' : R.caminhoFlex ? 'só fecha pelo bloco flexível.' : (R.extMax >= R.piso ? 'só fecha combinando os dois caminhos.' : 'não fecha nem combinando os caminhos.')) : 'A parte fixa já alcança o piso.') + '</p>' +
-    gLeg([['var(--s3)', 'Parte fixa'], ['var(--s2)', 'Optativas com extensão'], ['var(--s5)', 'Bloco flexível']]) +
-    linha('Parte fixa', [fixa], R.extMin >= R.piso, true) +
-    (R.livre ? linha('Fixa + optativas', [fixa, opt], R.caminhoOpt) + linha('Fixa + flexível', [fixa, flx], R.caminhoFlex) : '') +
-    linha('Máximo ao estudante', [fixa, opt, flx], R.extMax >= R.piso, R.livre === 0) +
-    (R.ofertaUCE > R.optExtLivre ? linha('Oferta total', [fixa, {v:R.ofertaUCE, cor:'var(--s2)', t:'Optativos com extensão ofertados: ' + fmt(R.ofertaUCE) + ' h'}, flx], true, true) : '') +
-    gEixo(escE, [{v:0, t:'0'}, {v:R.piso, t:'piso ' + fmt(R.piso)}, {v:R.tetoExt, t:'teto ' + fmt(R.tetoExt)}]) +
-    '<p class="foot">Traço forte: piso. Traço suave: teto. O que passar do teto é oferta: o estudante pode cursar, mas no histórico integraliza no máximo o teto.</p></div>';
+  const fixa = {v:R.extMin, cor:'var(--s3)', t:`Parte fixa: ${fmt(R.extMin)} h`};
+  const opt = {v:R.optExtLivre, cor:'var(--s2)', t:`Optativas com extensão: até ${fmt(R.optExtLivre)} h`};
+  const flx = {v:R.extFlex, cor:'var(--s5)', t:`Bloco flexível: até ${fmt(R.extFlex)} h`};
+  const marcas = [{v:R.piso, t:`Piso: ${fmt(R.piso)} h (10%)`}, {v:R.tetoExt, t:`Teto no histórico: ${fmt(R.tetoExt)} h (15%)`, leve:true}];
+  const linha = (rot, segs, ok, livreZero) => {
+    const tot = segs.reduce((a, x) => a + x.v, 0);
+    return `<div class="grow"><span class="rot">${rot}</span>${gTrack(segs, escE, marcas)}<span class="val">${fmt(tot)} h${tot > R.tetoExt ? ` <span class="muted">(integraliza ${fmt(R.tetoExt)})</span>` : ''}${livreZero ? '' : ` <span class="gst ${ok ? 'ok' : 'bad'}">${ok ? 'fecha' : 'não fecha'}</span>`}</span></div>`;
+  };
+  const resLivre = R.livre
+    ? `A parte livre, de ${fmt(R.livre)} h, ${R.caminhoOpt && R.caminhoFlex ? 'fecha por qualquer dos dois caminhos.' : R.caminhoOpt ? 'só fecha pelas optativas.' : R.caminhoFlex ? 'só fecha pelo bloco flexível.' : (R.extMax >= R.piso ? 'só fecha combinando os dois caminhos.' : 'não fecha nem combinando os caminhos.')}`
+    : 'A parte fixa já alcança o piso.';
+  const g2 = `
+    <div class="box gbox">
+      <h2>Extensão: caminhos até o piso</h2>
+      <p class="lead">Parte fixa de ${fmt(R.extMin)} h; piso de ${fmt(R.piso)} h para cada estudante; teto de ${fmt(R.tetoExt)} h no histórico. ${resLivre}</p>
+      ${gLeg([['var(--s3)', 'Parte fixa'], ['var(--s2)', 'Optativas com extensão'], ['var(--s5)', 'Bloco flexível']])}
+      ${linha('Parte fixa', [fixa], R.extMin >= R.piso, true)}
+      ${R.livre ? linha('Fixa + optativas', [fixa, opt], R.caminhoOpt) + linha('Fixa + flexível', [fixa, flx], R.caminhoFlex) : ''}
+      ${linha('Máximo ao estudante', [fixa, opt, flx], R.extMax >= R.piso, R.livre === 0)}
+      ${R.ofertaUCE > R.optExtLivre ? linha('Oferta total', [fixa, {v:R.ofertaUCE, cor:'var(--s2)', t:`Optativos com extensão ofertados: ${fmt(R.ofertaUCE)} h`}, flx], true, true) : ''}
+      ${gEixo(escE, [{v:0, t:'0'}, {v:R.piso, t:'piso ' + fmt(R.piso)}, {v:R.tetoExt, t:'teto ' + fmt(R.tetoExt)}])}
+      <p class="foot">Traço forte: piso. Traço suave: teto. O que passar do teto é oferta: o estudante pode cursar, mas no histórico integraliza no máximo o teto.</p>
+    </div>`;
 
   /* 4. carga por período */
   const teto = num(P().cfg.tetoSala) || 300, escP = Math.max(teto, ...R.per.map(x => x.tot)) * 1.1;
-  const g4 = '<div class="box gbox"><h2>Carga por período</h2><p class="lead">Maior período em sala: ' + Math.max(...R.per.map(x => x.sala)) + ' h, para um teto de ' + teto + ' h. ' + stTxt(st('No máximo 300 h em sala por período')) + '</p>' +
-    gLeg([['var(--s1)', 'Em sala (disciplinas e módulos)'], ['var(--s1)', 'Atividades de orientação', 'hach']]) +
-    '<div class="gcols">' + R.per.map(x => '<div class="gcol" title="' + x.p + 'º período: ' + x.sala + ' h em sala e ' + x.orient + ' h de orientação"><i style="height:' + (x.sala / escP * 100) + '%;background:' + (x.sala > teto ? 'var(--bad)' : 'var(--s1)') + '"></i>' + (x.orient ? '<i class="hach" style="height:' + (x.orient / escP * 100) + '%"></i>' : '') + '</div>').join('') +
-    '<span class="teto" style="bottom:' + (teto / escP * 100) + '%" title="Teto em sala: ' + teto + ' h"></span></div>' +
-    '<div class="gcolrot">' + R.per.map(x => '<span>' + x.p + 'º</span>').join('') + '</div>' +
-    '<p class="foot">Linha vermelha: teto de ' + teto + ' h em sala. Coluna vermelha: período acima do teto.</p></div>';
+  const g4 = `
+    <div class="box gbox">
+      <h2>Carga por período</h2>
+      <p class="lead">Maior período em sala: ${Math.max(...R.per.map(x => x.sala))} h, para um teto de ${teto} h. ${stTxt(st('No máximo 300 h em sala por período'))}</p>
+      ${gLeg([['var(--s1)', 'Em sala (disciplinas e módulos)'], ['var(--s1)', 'Atividades de orientação', 'hach']])}
+      <div class="gcols">
+        ${R.per.map(x => `<div class="gcol" title="${x.p}º período: ${x.sala} h em sala e ${x.orient} h de orientação"><i style="height:${x.sala / escP * 100}%;background:${x.sala > teto ? 'var(--bad)' : 'var(--s1)'}"></i>${x.orient ? `<i class="hach" style="height:${x.orient / escP * 100}%"></i>` : ''}</div>`).join('')}
+        <span class="teto" style="bottom:${teto / escP * 100}%" title="Teto em sala: ${teto} h"></span>
+      </div>
+      <div class="gcolrot">${R.per.map(x => `<span>${x.p}º</span>`).join('')}</div>
+      <p class="foot">Linha vermelha: teto de ${teto} h em sala. Coluna vermelha: período acima do teto.</p>
+    </div>`;
 
   /* 5. componentes que incorporam extensão */
   const ce = P().comps.filter(x => num(x.ext) > 0 || (x.tipo === 'ac' && num(x.extTeto) > 0))
     .map(x => ({n:x.n, v:x.tipo === 'ac' ? Math.min(chOf(x), num(x.extTeto)) : num(x.ext), tipo:x.tipo === 'ac' && x.extFixa ? 'acf' : x.tipo, p:+x.p || 0}))
     .sort((a, b) => ({obr:0, acf:1, opt:2, ac:3})[a.tipo] - ({obr:0, acf:1, opt:2, ac:3})[b.tipo] || a.p - b.p);
-  const corT = {obr:'var(--s3)', acf:'var(--s3)', opt:'var(--s2)', ac:'var(--s5)'}, rotT = {obr:'obrigatório (fixa)', acf:'flexível com extensão obrigatória (fixa)', opt:'optativa (à escolha)', ac:'flexível (à escolha, até)'};
+  const corT = {obr:'var(--s3)', acf:'var(--s3)', opt:'var(--s2)', ac:'var(--s5)'};
+  const rotT = {obr:'obrigatório (fixa)', acf:'flexível com extensão obrigatória (fixa)', opt:'optativa (à escolha)', ac:'flexível (à escolha, até)'};
   const escCE = Math.max(60, ...ce.map(x => x.v)) * 1.05;
-  const g5 = '<div class="box gbox"><h2>Componentes que incorporam extensão</h2><p class="lead">Cada barra é a carga de extensão do componente. A fixa vem dos obrigatórios; o restante, até o piso de ' + fmt(R.piso) + ' h, das escolhas do estudante.</p>' +
-    gLeg([['var(--s3)', 'Fixa'], ['var(--s2)', 'Optativa'], ['var(--s5)', 'Bloco flexível']]) +
-    ce.map(x => '<div class="grow"><span class="rot" title="' + esc(x.n) + '">' + esc(curto(x.n).replace(/\s+—.*$/, '')) + '</span>' + gTrack([{v:x.v, cor:corT[x.tipo], t:x.n + ': ' + (x.tipo === 'ac' ? 'até ' : '') + x.v + ' h de extensão, ' + rotT[x.tipo]}], escCE) + '<span class="val">' + (x.tipo === 'ac' ? 'até ' : '') + x.v + ' h</span></div>').join('') + '</div>';
+  const g5 = `
+    <div class="box gbox">
+      <h2>Componentes que incorporam extensão</h2>
+      <p class="lead">Cada barra é a carga de extensão do componente. A fixa vem dos obrigatórios; o restante, até o piso de ${fmt(R.piso)} h, das escolhas do estudante.</p>
+      ${gLeg([['var(--s3)', 'Fixa'], ['var(--s2)', 'Optativa'], ['var(--s5)', 'Bloco flexível']])}
+      ${ce.map(x => `<div class="grow"><span class="rot" title="${esc(x.n)}">${esc(curto(x.n).replace(/\s+—.*$/, ''))}</span>${gTrack([{v:x.v, cor:corT[x.tipo], t:`${x.n}: ${x.tipo === 'ac' ? 'até ' : ''}${x.v} h de extensão, ${rotT[x.tipo]}`}], escCE)}<span class="val">${x.tipo === 'ac' ? 'até ' : ''}${x.v} h</span></div>`).join('')}
+    </div>`;
 
   /* 6. comparação com as demais propostas */
   const outras = S.props.map(p => ({p, r: p === P() ? R : calc(p)}));
   const escC = Math.max(1, ...outras.map(o => o.r.total)) * 1.04;
-  const g6 = outras.length < 2 ? '' : '<div class="box gbox" style="grid-column:1/-1"><h2>Comparação entre propostas</h2><p class="lead">Para cada proposta, a primeira faixa mostra as categorias do histórico; a segunda, a extensão sobreposta a elas.</p>' +
-    gLeg([['var(--s1)', 'Básicos profissionais'], ['var(--s4)', 'Complementares obrigatórios'], ['var(--s2)', 'Optativos'], ['var(--s5)', 'Flexíveis'], ['var(--s3)', 'Extensão fixa (sobreposta)'], ['var(--s3)', 'Extensão pendente', 'hext']]) +
-    outras.map(o => { const Ho = catHist(o.r, o.p.comps); return '<div class="grow"><span class="rot">' + esc(o.p.nome) + '</span><div>' + gTrack(Ho.map(c => ({v:c.ch, cor:c.cor, t:c.nome + ': ' + fmt(c.ch) + ' h'})), escC, [{v:num(o.p.cfg.cargaMin), t:'Mínimo: ' + fmt(num(o.p.cfg.cargaMin)) + ' h', leve:true}]) + gTrackAbs(extSobreposta(o.r, o.p.comps, Ho), escC) + '</div><span class="val">' + fmt(o.r.total) + ' h · extensão ' + fmt(o.r.extMin) + ' fixa + ' + fmt(o.r.livre) + ' pendente</span></div>'; }).join('') + '</div>';
+  const g6 = outras.length < 2 ? '' : `
+    <div class="box gbox" style="grid-column:1/-1">
+      <h2>Comparação entre propostas</h2>
+      <p class="lead">Para cada proposta, a primeira faixa mostra as categorias do histórico; a segunda, a extensão sobreposta a elas.</p>
+      ${gLeg([['var(--s1)', 'Básicos profissionais'], ['var(--s4)', 'Complementares obrigatórios'], ['var(--s2)', 'Optativos'], ['var(--s5)', 'Flexíveis'], ['var(--s3)', 'Extensão fixa (sobreposta)'], ['var(--s3)', 'Extensão pendente', 'hext']])}
+      ${outras.map(o => {
+        const Ho = catHist(o.r), minO = num(o.p.cfg.cargaMin);
+        return `<div class="grow"><span class="rot">${esc(o.p.nome)}</span><div>${gTrack(Ho.map(c => ({v:c.ch, cor:c.cor, t:`${c.nome}: ${fmt(c.ch)} h`})), escC, [{v:minO, t:`Mínimo: ${fmt(minO)} h`, leve:true}])}${gTrackAbs(extSobreposta(o.r, o.p.comps, Ho), escC)}</div><span class="val">${fmt(o.r.total)} h · extensão ${fmt(o.r.extMin)} fixa + ${fmt(o.r.livre)} pendente</span></div>`;
+      }).join('')}
+    </div>`;
 
   $('graficos').innerHTML = g1 + g2 + g4 + g5 + g6;
 }
@@ -1348,7 +1509,19 @@ function pacote(props){ return JSON.stringify({app:'simulador-ppc-dcj-santa-rita
 let dlPromise = null;
 function downloads(){ if (!dlPromise) dlPromise = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null); return dlPromise; }
 function exportar(){
-  modal('Exportar propostas', '<p class="muted">O arquivo .json pode ser importado depois neste simulador, em outro computador ou por colegas.</p><div class="acts" style="justify-content:flex-start"><button type="button" class="primary" id="exUma">Exportar esta proposta</button><button type="button" id="exTodas">Exportar todas (' + S.props.length + ')</button><button type="button" id="exCsv">Planilha da estrutura (CSV)</button></div><div id="exAlt" hidden><p class="muted" id="exAltMsg">Este visualizador não permite salvar arquivos. Copie o conteúdo abaixo e guarde-o num arquivo .json.</p><textarea id="exTxt" readonly></textarea><div class="acts"><button type="button" id="exCopy">Copiar</button></div></div><div class="acts"><button type="button" id="exFim">Fechar</button></div>', fechar => {
+  modal('Exportar propostas', `
+    <p class="muted">O arquivo .json pode ser importado depois neste simulador, em outro computador ou por colegas.</p>
+    <div class="acts" style="justify-content:flex-start">
+      <button type="button" class="primary" id="exUma">Exportar esta proposta</button>
+      <button type="button" id="exTodas">Exportar todas (${S.props.length})</button>
+      <button type="button" id="exCsv">Planilha da estrutura (CSV)</button>
+    </div>
+    <div id="exAlt" hidden>
+      <p class="muted" id="exAltMsg">Este visualizador não permite salvar arquivos. Copie o conteúdo abaixo e guarde-o num arquivo .json.</p>
+      <textarea id="exTxt" readonly></textarea>
+      <div class="acts"><button type="button" id="exCopy">Copiar</button></div>
+    </div>
+    <div class="acts"><button type="button" id="exFim">Fechar</button></div>`, fechar => {
     $('exFim').onclick = fechar;
     const ir = async (props, nome, csv) => {
       const data = csv || pacote(props), ext = csv ? '.csv' : '.json', dl = await downloads();
@@ -1364,7 +1537,7 @@ function exportar(){
           fechar(); toast('Arquivo salvo'); return;
         } catch(e){}
       }
-      $('exAltMsg').textContent = 'Este visualizador não permite salvar arquivos. Copie o conteúdo abaixo e guarde-o num arquivo ' + ext + '.';
+      $('exAltMsg').textContent = `Este visualizador não permite salvar arquivos. Copie o conteúdo abaixo e guarde-o num arquivo ${ext}.`;
       $('exAlt').hidden = false; $('exTxt').value = data;
       $('exCopy').onclick = () => { navigator.clipboard.writeText(data).then(() => toast('Copiado'), () => { $('exTxt').select(); toast('Selecione e copie com Ctrl+C'); }); };
     };
@@ -1409,7 +1582,11 @@ function importarTexto(txt){
   return true;
 }
 function importar(){
-  modal('Importar propostas', '<p class="muted">Aceita arquivos exportados por este simulador e também o JSON exportado pelo simulador original do NDE. As propostas importadas são acrescentadas às existentes.</p><div class="acts" style="justify-content:flex-start"><button type="button" class="primary" id="imFile">Escolher arquivo</button></div><label class="f" style="display:flex;flex-direction:column;gap:4px" for="imTxt">Ou cole o conteúdo do arquivo<textarea id="imTxt"></textarea></label><div class="acts"><button type="button" id="imCancel">Cancelar</button><button type="button" class="primary" id="imOk">Importar texto colado</button></div>', fechar => {
+  modal('Importar propostas', `
+    <p class="muted">Aceita arquivos exportados por este simulador e também o JSON exportado pelo simulador original do NDE. As propostas importadas são acrescentadas às existentes.</p>
+    <div class="acts" style="justify-content:flex-start"><button type="button" class="primary" id="imFile">Escolher arquivo</button></div>
+    <label class="f" style="display:flex;flex-direction:column;gap:4px" for="imTxt">Ou cole o conteúdo do arquivo<textarea id="imTxt"></textarea></label>
+    <div class="acts"><button type="button" id="imCancel">Cancelar</button><button type="button" class="primary" id="imOk">Importar texto colado</button></div>`, fechar => {
     $('imCancel').onclick = fechar;
     $('imOk').onclick = () => { if (importarTexto($('imTxt').value)) fechar(); };
     $('imFile').onclick = () => { const f = $('fileImp'); f.value = ''; f.onchange = () => { const file = f.files[0]; if (!file) return; const rd = new FileReader(); rd.onload = () => { if (importarTexto(rd.result)) fechar(); }; rd.readAsText(file); }; f.click(); };
@@ -1420,14 +1597,17 @@ function importar(){
 function ligarTopo(){
   $('selProp').onchange = e => { const s0 = UI.sujo; S.ativo = e.target.value; UI.sel = null; UI.de = null; mudou(false); UI.sujo = s0; renderEstado(); };
   $('btnDup').onclick = () => { const n = clone(P()); n.id = novoId('p'); n.nome = P().nome + ' (cópia)'; S.props.push(n); S.ativo = n.id; mudou(false); toast('Proposta duplicada'); };
-  $('btnRen').onclick = () => modal('Renomear proposta', '<label class="f" for="rnN" style="display:flex;flex-direction:column;gap:4px">Nome<input type="text" id="rnN"></label><label class="f" for="rnS" style="display:flex;flex-direction:column;gap:4px">Descrição<input type="text" id="rnS"></label><div class="acts"><button type="button" id="rnC">Cancelar</button><button type="button" class="primary" id="rnOk">Salvar</button></div>', fechar => {
+  $('btnRen').onclick = () => modal('Renomear proposta', `
+    <label class="f" for="rnN" style="display:flex;flex-direction:column;gap:4px">Nome<input type="text" id="rnN"></label>
+    <label class="f" for="rnS" style="display:flex;flex-direction:column;gap:4px">Descrição<input type="text" id="rnS"></label>
+    <div class="acts"><button type="button" id="rnC">Cancelar</button><button type="button" class="primary" id="rnOk">Salvar</button></div>`, fechar => {
     $('rnN').value = P().nome; $('rnS').value = P().sub || ''; $('rnN').focus();
     $('rnC').onclick = fechar;
     $('rnOk').onclick = () => { P().nome = $('rnN').value.trim() || P().nome; P().sub = $('rnS').value.trim(); fechar(); mudou(); };
   });
   $('btnDel').onclick = () => {
     if (S.props.length < 2){ toast('Mantenha ao menos uma proposta'); return; }
-    confirmar('Excluir a proposta "' + P().nome + '" deste navegador?', 'Excluir', () => { S.props = S.props.filter(p => p.id !== S.ativo); S.ativo = S.props[0].id; UI.sel = null; UI.de = null; mudou(false); toast('Proposta excluída'); });
+    confirmar(`Excluir a proposta "${P().nome}" deste navegador?`, 'Excluir', () => { S.props = S.props.filter(p => p.id !== S.ativo); S.ativo = S.props[0].id; UI.sel = null; UI.de = null; mudou(false); toast('Proposta excluída'); });
   };
   $('btnRes').onclick = () => confirmar('Substituir a área de trabalho por uma grade em branco? As alterações e cópias ainda não salvas serão perdidas. Os checkpoints continuam guardados, inclusive a grade de trabalho de 16/10.', 'Começar em branco', () => { S = estadoBranco(); UI.sel = null; UI.de = null; mudou(false); toast('Área de trabalho em branco'); });
   $('btnExp').onclick = exportar;
@@ -1448,6 +1628,16 @@ function ligarTopo(){
   try { if (localStorage.getItem(KEY + '-ajuda') === 'fechada') aj.open = false; } catch(e){}
   aj.addEventListener('toggle', () => { try { localStorage.setItem(KEY + '-ajuda', aj.open ? 'aberta' : 'fechada'); } catch(e){} requestAnimationFrame(desenharLigacoes); });
   ligarArrasto();
+  $('tbl').addEventListener('change', e => {
+    const el = e.target.closest('[data-f]'); if (!el) return;
+    const c = comp(el.dataset.id); if (!c) return;
+    aplicarCampo(c, el.dataset.f, el);
+    mudou();
+  });
+  $('tbl').addEventListener('click', e => {
+    const b = e.target.closest('[data-edit]'); if (!b) return;
+    abrirEditorModal(b.dataset.edit);
+  });
   $('board').addEventListener('click', e => {
     const el = e.target.closest('.card'); if (!el) return;
     if (Date.now() - UI.fimArrasto < 350) return;
