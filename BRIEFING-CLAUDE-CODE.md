@@ -28,11 +28,11 @@ Na primeira visita (sem nada salvo no navegador), a área de trabalho abre com u
 - **Grade de trabalho (16/10)** (id `atual`): a proposta de trabalho, com os ajustes da reunião de 16.10.2026. História do Direito no 1º período e Economia Política no 2º. Direito Empresarial I no 8º, em discussão (no 5º, aquele período passaria a 360 h em sala). UCE-OB I, II e III no 3º, 4º e 5º, em sequência. Criminologia obrigatória no 10º e Leis Penais Especiais optativa, as duas só com Direito Penal III como pré-requisito (o coordenador prefere um pré-requisito por disciplina). Serviços de Assessoria I e II com 60 h de prática. Pesquisa Aplicada ao Direito com 30 h, como exceção em discussão. Carga total de 3.750 h, marcada em discussão (`cfg.cargaEmDiscussao`). Matrícula de 240 h a 420 h, valores arredondados e não definitivos (`cfg.matMin`, `cfg.matMax`).
 - **Versão de 18/09 (memória)** (id `anterior`): o estudo preliminar discutido em 18.09.2026, fiel ao documento, mantido para comparação.
 
-Variantes intermediárias (grade de 16/10 antes dos ajustes, variante de duas UCE, versão de 19/09) saíram. `incluirModelos` as retira uma única vez de quem as tinha salvas (marcador `retirados-2` em `S.modelos`), leva Direito Empresarial I ao 8º, em discussão, em quem salvou a grade antes dessa decisão (marcador `ajuste-2`), acrescenta as propostas novas e abre a atual.
+Variantes intermediárias (grade de 16/10 antes dos ajustes, variante de duas UCE, versão de 19/09) saíram. Ao abrir um estado já salvo no navegador, o simulador apenas normaliza componentes antigos (`normalizarProps`) e mantém a área de trabalho como foi salva.
 
 ## 4. Modelo de dados
 
-O estado é `{props: [proposta, ...], ativo: id, modelos: [...]}`. Não há salvamento automático. "Salvar checkpoint" grava o estado em `simulador-ppc-dcj-sr-v1` e a lista de pontos em `simulador-ppc-dcj-sr-v1-pontos`. Também ficam no navegador a aba ativa (`-tab`), a faixa de ajuda (`-ajuda`) e o tema (`-tema`).
+O estado é `{props: [proposta, ...], ativo: id}`. Não há salvamento automático. "Salvar checkpoint" grava o estado em `simulador-ppc-dcj-sr-v1` e a lista de pontos em `simulador-ppc-dcj-sr-v1-pontos`. Também ficam no navegador a aba ativa (`-tab`), a faixa de ajuda (`-ajuda`) e o tema (`-tema`).
 
 **Proposta**: `id`, `nome`, `sub` e `cfg`, com `optExig` (CH de optativas exigida), `tetoSala` (300), `durMin` (10), `cargaMin` (3.700), `perMax` (15), `matMax` e `matMin` (vazios: calculados pela regra) e `cargaEmDiscussao`.
 
