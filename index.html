@@ -87,6 +87,7 @@ label{cursor:pointer}
 .tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent)}
 
 /* grade */
+.grade-tab.vazia .toggle,.grade-tab.vazia .legend,.grade-tab.vazia .guia-bordas{display:none}
 .grade-tab{display:flex; flex-direction:column; gap:10px}
 .grade-layout{display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start}
 .grade-layout.com-painel{grid-template-columns:minmax(0,1fr) 330px}
@@ -307,17 +308,16 @@ ol.regras{margin:0; padding-left:1.1rem; font-size:.84rem; display:flex; flex-di
 
   <main>
     <section id="tab-grade" class="grade-tab">
-      <details class="ajuda" id="ajuda" open>
-        <summary>Como usar</summary>
+      <details class="ajuda" id="ajuda">
+        <summary>Como usar a grade</summary>
         <div class="ajuda-itens">
-          <p><b>Ponto de partida.</b> O simulador abre com a grade em branco. A grade de trabalho de 16/10 está em <b>Checkpoints</b>. Ela já passou por ajustes, mas está desatualizada: não reflete as decisões posteriores.</p>
-          <p><b>Ver pré-requisitos.</b> Clique num componente: em laranja, o que ele exige; em roxo, o que depende dele. O painel de edição abre ao lado.</p>
-          <p><b>Mudar de período.</b> Arraste o componente para outro período ou para o banco de optativas. No celular, toque e segure antes de arrastar.</p>
-          <p><b>Optativas.</b> Ficam no banco, fora das colunas, porque o estudante as cursa em qualquer período. Cada uma pertence ao período seguinte ao de seu pré-requisito mais adiantado, obrigatório ou optativo; sem pré-requisito, ao período 0. O banco lista do período 0 ao 10º.</p>
-          <p><b>Ligar pré-requisitos.</b> Com o Modo ligação ativo, clique no pré-requisito e depois no componente que passa a exigi-lo. Repetir o par desfaz a ligação.</p>
-          <p><b>Recalcular e salvar.</b> Indicadores, Conformidade e Gráficos são recalculados a cada alteração. Um aviso acima da grade mostra o que mudou e os problemas novos. Nada é salvo automaticamente: use <b>Salvar checkpoint</b> para guardar a situação atual neste navegador e <b>Checkpoints</b> para voltar a uma situação salva. Exportar leva as propostas a outro computador.</p>
+          <p><b>Editar.</b> Clique num componente. O painel abre ao lado. Em laranja aparecem os pré-requisitos e em roxo, os componentes que dependem dele.</p>
+          <p><b>Mover.</b> Arraste para outro período ou para o banco de optativas. No celular, toque e segure antes de arrastar.</p>
+          <p><b>Ligar.</b> Ative o Modo ligação. Clique no pré-requisito e depois no componente que o exige. Repita o par para desfazer.</p>
+          <p><b>Optativas.</b> O banco indica o período seguinte ao último pré-requisito, obrigatório ou optativo. Sem pré-requisito, indica período 0.</p>
+          <p><b>Contar horas.</b> A extensão já integra a carga de obrigatórios, optativas ou flexíveis. Cada hora conta uma vez. O simulador recalcula os indicadores e avisa sobre novos problemas a cada edição.</p>
+          <p><b>Salvar.</b> Salvar checkpoint guarda todas as propostas neste navegador. Abra versões anteriores em Checkpoints. Para compartilhar ou mudar de computador, use Exportar.</p>
         </div>
-        <p class="foot" style="margin-top:6px">Como as horas são contadas: obrigatório e optativo são a categoria do componente; carga teórica, prática e de extensão são a composição da carga de cada componente. As duas classificações não se cruzam nem se somam: uma optativa de extensão conta uma só vez, nas optativas, e suas horas de extensão entram no percentual de extensão. O mesmo vale para o bloco flexível. A etiqueta "em discussão" marca componentes com algum ponto em aberto; o painel do componente diz qual.</p>
       </details>
       <div class="grade-layout" id="gradeLayout">
       <div style="min-width:0">
@@ -335,7 +335,7 @@ ol.regras{margin:0; padding-left:1.1rem; font-size:.84rem; display:flex; flex-di
           </div>
         </div>
         <div class="board-wrap"><div class="board" id="board"></div></div>
-        <p class="foot" style="margin-top:6px">Borda tracejada: atividade de orientação, que não ocupa dia no horário. Linha vermelha tracejada e faixa vermelha no componente: pré-requisito no mesmo período ou depois (RGG, art. 33, § 1º).</p>
+        <p class="foot guia-bordas" style="margin-top:6px">Borda tracejada: atividade de orientação, que não ocupa dia no horário. Linha vermelha tracejada e faixa vermelha no componente: pré-requisito no mesmo período ou depois (RGG, art. 33, § 1º).</p>
       </div>
       <aside class="painel" id="detalhe" aria-label="Componente selecionado" hidden></aside>
       </div>
@@ -648,7 +648,7 @@ const DEF_CFG = {optExig:240, tetoSala:300, durMin:10, cargaMin:3700, perMax:15,
 const clone = o => JSON.parse(JSON.stringify(o));
 /* Ao abrir pela primeira vez, a área de trabalho começa vazia, para que ninguém tome a grade exibida pela situação atual
    da discussão. A grade de trabalho de 16/10 (com a memória de 18/09) fica como checkpoint fixo, que não pode ser excluído. */
-const BRANCO = {id:'branco', nome:'Grade em branco', sub:'Área de trabalho vazia. Monte a grade com Adicionar componente ou abra, em Checkpoints, a grade de trabalho de 16/10, que já passou por ajustes mas está desatualizada. Nenhuma proposta deste simulador é a versão final: a estrutura curricular segue em deliberação no NDE e no Colegiado, que já decidiram vários pontos.', cfg:clone(SEED[0].cfg), comps:[]};
+const BRANCO = {id:'branco', nome:'Grade em branco', sub:'Proposta de trabalho em deliberação no NDE e no Colegiado. A grade de 16/10 está desatualizada e pode ser consultada em Checkpoints.', cfg:clone(SEED[0].cfg), comps:[]};
 const estadoBranco = () => ({props:[clone(BRANCO)], ativo:BRANCO.id});
 const PONTOS_FIXOS = [{
   id:'pt-1610', fixo:true, nome:'Grade de trabalho de 16/10 (desatualizada)',
@@ -657,9 +657,12 @@ const PONTOS_FIXOS = [{
   S:{props:clone(SEED), ativo:SEED[0].id}
 }];
 let S = carregar();
-const TABS = ['grade', 'tabela', 'conf', 'totais', 'graf', 'equiv'];
+const TABS = new Map([
+  ['grade', () => { renderGrade(); renderDetalhe(); }], ['tabela', renderTabela],
+  ['conf', renderConf], ['totais', renderTotais], ['graf', renderGraficos], ['equiv', renderEquiv]
+]);
 const UI = {tab:'grade', sel:null, links:false, crit:false, ligar:false, de:null, alertas:[], fimArrasto:0, sujo:false};
-try { const t = localStorage.getItem(KEY + '-tab'); if (TABS.includes(t)) UI.tab = t; } catch(e){}
+try { const t = localStorage.getItem(KEY + '-tab'); if (TABS.has(t)) UI.tab = t; } catch(e){}
 
 function carregar(){
   try {
@@ -687,10 +690,10 @@ function gravar(){
 }
 function dataHora(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ', ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); }
 function renderEstado(){
-  const el = $('estadoSalvo'); if (!el) return;
+  const el = $('estadoSalvo');
   el.classList.toggle('sujo', !!UI.sujo);
   const ult = PONTOS[PONTOS.length - 1];
-  el.textContent = UI.sujo ? 'Alterações não salvas' : (ult ? 'Último checkpoint: ' + ult.nome + ' (' + dataHora(ult.data) + ')' : 'Nenhum checkpoint salvo');
+  el.textContent = UI.sujo ? 'Alterações não salvas' : (ult ? 'Último checkpoint: ' + ult.nome + ' (' + dataHora(ult.data) + ')' : 'Sem salvamento automático');
   $('btnSalvar').classList.toggle('primary', !!UI.sujo);
   $('btnPontos').textContent = 'Checkpoints (' + (PONTOS.length + PONTOS_FIXOS.length) + ')';
 }
@@ -739,9 +742,9 @@ function abrirPontos(){
       const abrir = id => {
         const p = lista.find(x => x.id === id);
         if (!p || !p.S || !Array.isArray(p.S.props) || !p.S.props.length) return;
-        S = clone(p.S); normalizarProps(S.props); UI.sel = null; UI.de = null; mudou(false);
+        S = clone(p.S); normalizarProps(S.props); ativarProposta(S.ativo, false);
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
-        UI.sujo = false; renderEstado(); fechar(); toast('Situação de "' + p.nome + '" aberta');
+        fechar(); toast('Situação de "' + p.nome + '" aberta');
       };
       $('ptLista').querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { if (UI.sujo){ pend[b.dataset.abrir] = 'abrir'; montar(); } else abrir(b.dataset.abrir); });
       $('ptLista').querySelectorAll('[data-ok-abrir]').forEach(b => b.onclick = () => abrir(b.dataset.okAbrir));
@@ -761,7 +764,6 @@ function curto(n){ return n.replace(/Serviço de Assistência e Assessoria Jurí
 
 let R = null, V = null;
 function recalc(){ R = calc(P()); V = verificacoes(P(), R); }
-/* avisar = false nas trocas de proposta (selecionar, duplicar, excluir, começar em branco, importar) */
 /* indicadores comparados antes e depois de cada alteração, para o resumo "O que mudou" */
 function indicadores(R){
   const sn = (ok, livre) => livre === 0 ? 'dispensa' : ok ? 'fecha' : 'não fecha';
@@ -775,13 +777,22 @@ function indicadores(R){
     ['Duração mínima', R.A.ciclo ? 'ciclo' : R.A.max + ' períodos'], ['Maior período em sala', Math.max(...R.per.map(x => x.sala)) + ' h']
   ];
 }
-function mudou(avisar = true){
-  const antes = R ? problemas(R) : new Map(), indAntes = R ? indicadores(R) : null;
+function ativarProposta(id, sujo = true){
+  S.ativo = id;
+  UI.sel = UI.de = null;
+  UI.alertas = []; UI.mudancas = [];
+  UI.sujo = sujo;
+  $('confirmBar').replaceChildren();
+  $('confirmBar').hidden = true;
+  recalc(); render();
+}
+function mudou(){
+  const antes = problemas(R), indAntes = indicadores(R);
   recalc(); UI.sujo = true;
-  UI.mudancas = avisar && indAntes ? indicadores(R).map(([k, v], i) => v !== indAntes[i][1] ? k + ': ' + indAntes[i][1] + ' → ' + v : null).filter(Boolean) : [];
+  UI.mudancas = indicadores(R).map(([k, v], i) => v !== indAntes[i][1] ? k + ': ' + indAntes[i][1] + ' → ' + v : null).filter(Boolean);
   const agora = problemas(R);
-  const novos = avisar ? [...agora.keys()].filter(k => !antes.has(k)).map(k => agora.get(k)) : [];
-  UI.alertas = avisar ? novos.concat(UI.alertas.filter(a => a.k && agora.has(a.k) && !novos.some(n => n.k === a.k))) : [];
+  const novos = [...agora.keys()].filter(k => !antes.has(k)).map(k => agora.get(k));
+  UI.alertas = novos.concat(UI.alertas.filter(a => a.k && agora.has(a.k) && !novos.some(n => n.k === a.k)));
   render();
 }
 
@@ -822,7 +833,7 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false
 function confirmar(msg, rotulo, fn){
   const b = $('confirmBar');
   b.innerHTML = `<span>${esc(msg)}</span><button type="button" class="danger" id="cfSim">${esc(rotulo)}</button><button type="button" id="cfNao">Cancelar</button>`;
-  b.hidden = false;
+  b.hidden = false; b.scrollIntoView({block:'nearest'});
   $('cfSim').onclick = () => { b.hidden = true; fn(); };
   $('cfNao').onclick = () => { b.hidden = true; };
 }
@@ -843,7 +854,8 @@ function modal(titulo, html, onMount){
 /* ---------- cabeçalho e indicadores ---------- */
 function renderTopo(){
   const sel = $('selProp');
-  sel.innerHTML = S.props.map(p => `<option value="${esc(p.id)}"${p.id === S.ativo ? ' selected' : ''}>${esc(p.nome)}${p.id === SEED[0].id ? ' (padrão)' : ''}</option>`).join('');
+  sel.innerHTML = S.props.map(p => `<option value="${esc(p.id)}"${p.id === S.ativo ? ' selected' : ''}>${esc(p.nome)}${p.id === SEED[0].id ? ' (desatualizada)' : ''}</option>`).join('');
+  $('btnDel').hidden = S.props.length === 1;
   $('propSub').textContent = P().sub || '';
   const st = t => V.find(v => v.titulo === t).status;
   const tiles = [
@@ -862,7 +874,7 @@ function renderTopo(){
 /* ---------- abas ---------- */
 function renderAbas(){
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === UI.tab)));
-  TABS.forEach(t => $('tab-' + t).hidden = t !== UI.tab);
+  for (const t of TABS.keys()) $('tab-' + t).hidden = t !== UI.tab;
 }
 
 /* ---------- grade ---------- */
@@ -914,6 +926,7 @@ function cardHTML(c, cls){
 }
 function renderGrade(){
   const B = $('board'), C = P().comps, cfg = P().cfg;
+  $('tab-grade').classList.toggle('vazia', !C.length);
   const sel = UI.sel && R.M[UI.sel] ? UI.sel : null;
   const anc = sel ? ancestrais(sel) : new Set(), des = sel ? descendentes(sel) : new Set();
   const erro = new Set(); R.art33.forEach(([a, b]) => { erro.add(a); erro.add(b); });
@@ -1073,7 +1086,6 @@ function ligarEditor(box, c, aoMudar){
   const del = box.querySelector('#ed-del');
   if (del) del.addEventListener('click', () => {
     if (fecharModalAtivo) fecharModalAtivo();
-    $('confirmBar').scrollIntoView({block:'nearest'});
     confirmar(`Excluir "${c.n}" e retirá-lo dos pré-requisitos dos demais?`, 'Excluir', () => {
       P().comps = P().comps.filter(x => x.id !== c.id);
       P().comps.forEach(x => { x.pre = (x.pre || []).filter(p => p !== c.id); x.ded = (x.ded || []).filter(p => p !== c.id); });
@@ -1092,7 +1104,8 @@ function renderDetalhe(){
 function adicionar(){
   const c = {id:novoId('c'), n:'Novo componente', tipo:'obr', nat:'disc', eixo:'tec', p:1, teo:60, prat:0, ext:0, pre:[], ded:[], bas:true, a13:false};
   P().comps.push(c); UI.sel = c.id;
-  if (UI.tab === 'tabela') { mudou(); abrirEditorModal(c.id); } else { UI.tab = 'grade'; mudou(); }
+  mudou();
+  if (UI.tab === 'tabela') abrirEditorModal(c.id);
   toast('Componente acrescentado. Ajuste nome, período e carga.');
 }
 
@@ -1513,7 +1526,7 @@ function exportar(){
     <p class="muted">O arquivo .json pode ser importado depois neste simulador, em outro computador ou por colegas.</p>
     <div class="acts" style="justify-content:flex-start">
       <button type="button" class="primary" id="exUma">Exportar esta proposta</button>
-      <button type="button" id="exTodas">Exportar todas (${S.props.length})</button>
+      <button type="button" id="exTodas" ${S.props.length === 1 ? 'hidden' : ''}>Exportar todas (${S.props.length})</button>
       <button type="button" id="exCsv">Planilha da estrutura (CSV)</button>
     </div>
     <div id="exAlt" hidden>
@@ -1577,7 +1590,7 @@ function importarTexto(txt){
     if (!p.id || S.props.some(x => x.id === p.id)) p.id = novoId('p');
     S.props.push(p);
   });
-  S.ativo = novas[0].id; UI.sel = null; UI.de = null; mudou(false);
+  ativarProposta(novas[0].id);
   toast(novas.length + ' proposta(s) importada(s)');
   return true;
 }
@@ -1595,8 +1608,8 @@ function importar(){
 
 /* ---------- ações do cabeçalho ---------- */
 function ligarTopo(){
-  $('selProp').onchange = e => { const s0 = UI.sujo; S.ativo = e.target.value; UI.sel = null; UI.de = null; mudou(false); UI.sujo = s0; renderEstado(); };
-  $('btnDup').onclick = () => { const n = clone(P()); n.id = novoId('p'); n.nome = P().nome + ' (cópia)'; S.props.push(n); S.ativo = n.id; mudou(false); toast('Proposta duplicada'); };
+  $('selProp').onchange = e => ativarProposta(e.target.value, UI.sujo);
+  $('btnDup').onclick = () => { const n = clone(P()); n.id = novoId('p'); n.nome = P().nome + ' (cópia)'; S.props.push(n); ativarProposta(n.id); toast('Proposta duplicada'); };
   $('btnRen').onclick = () => modal('Renomear proposta', `
     <label class="f" for="rnN" style="display:flex;flex-direction:column;gap:4px">Nome<input type="text" id="rnN"></label>
     <label class="f" for="rnS" style="display:flex;flex-direction:column;gap:4px">Descrição<input type="text" id="rnS"></label>
@@ -1607,9 +1620,9 @@ function ligarTopo(){
   });
   $('btnDel').onclick = () => {
     if (S.props.length < 2){ toast('Mantenha ao menos uma proposta'); return; }
-    confirmar(`Excluir a proposta "${P().nome}" deste navegador?`, 'Excluir', () => { S.props = S.props.filter(p => p.id !== S.ativo); S.ativo = S.props[0].id; UI.sel = null; UI.de = null; mudou(false); toast('Proposta excluída'); });
+    confirmar(`Excluir a proposta "${P().nome}" deste navegador?`, 'Excluir', () => { S.props = S.props.filter(p => p.id !== S.ativo); ativarProposta(S.props[0].id); toast('Proposta excluída'); });
   };
-  $('btnRes').onclick = () => confirmar('Substituir a área de trabalho por uma grade em branco? As alterações e cópias ainda não salvas serão perdidas. Os checkpoints continuam guardados, inclusive a grade de trabalho de 16/10.', 'Começar em branco', () => { S = estadoBranco(); UI.sel = null; UI.de = null; mudou(false); toast('Área de trabalho em branco'); });
+  $('btnRes').onclick = () => confirmar('Substituir a área de trabalho por uma grade em branco? As alterações e cópias ainda não salvas serão perdidas. Os checkpoints continuam guardados, inclusive a grade de trabalho de 16/10.', 'Começar em branco', () => { S = estadoBranco(); ativarProposta(S.ativo); toast('Área de trabalho em branco'); });
   $('btnExp').onclick = exportar;
   $('btnSalvar').onclick = salvarPonto;
   $('btnPontos').onclick = abrirPontos;
@@ -1625,7 +1638,7 @@ function ligarTopo(){
   $('btnAddT').onclick = adicionar;
   $('btnAddG').onclick = adicionar;
   const aj = $('ajuda');
-  try { if (localStorage.getItem(KEY + '-ajuda') === 'fechada') aj.open = false; } catch(e){}
+  try { if (localStorage.getItem(KEY + '-ajuda') === 'aberta') aj.open = true; } catch(e){}
   aj.addEventListener('toggle', () => { try { localStorage.setItem(KEY + '-ajuda', aj.open ? 'aberta' : 'fechada'); } catch(e){} requestAnimationFrame(desenharLigacoes); });
   ligarArrasto();
   $('tbl').addEventListener('change', e => {
@@ -1746,12 +1759,7 @@ function ligarArrasto(){
 
 function render(){
   renderTopo(); renderAbas(); renderAlertas(); renderEstado();
-  if (UI.tab === 'grade'){ renderGrade(); renderDetalhe(); }
-  if (UI.tab === 'tabela') renderTabela();
-  if (UI.tab === 'conf') renderConf();
-  if (UI.tab === 'totais') renderTotais();
-  if (UI.tab === 'graf') renderGraficos();
-  if (UI.tab === 'equiv') renderEquiv();
+  TABS.get(UI.tab)();
 }
 
 if (!S.props.some(p => p.id === S.ativo)) S.ativo = S.props[0].id;
